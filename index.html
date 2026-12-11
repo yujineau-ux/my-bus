@@ -28,6 +28,7 @@
     .driver-console{min-height:100dvh;background:#f4f7fb;padding:clamp(25px,5vw,70px);color:#192a43}.driver-console[hidden]{display:none}.driver-console-inner{max-width:900px;margin:auto}.driver-console-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:22px}.driver-console-head h1{margin:4px 0 7px;font-size:clamp(27px,4vw,40px)}.driver-console-head p{margin:0;color:#6e7d91}.driver-close-console{background:#10233f;color:#fff;border-radius:9px;padding:11px 15px;font-weight:800}.driver-tools{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.driver-tool{background:#fff;border:1px solid #dfe6f0;border-radius:15px;padding:20px}.driver-tool h2{margin:0 0 8px;font-size:18px}.driver-tool p{font-size:13px;line-height:1.55;color:#6e7d91}.driver-route-form{display:grid;gap:9px;margin-top:14px}.driver-route-form input,.driver-route-form select{width:100%;border:1px solid #d8e1ec;border-radius:8px;padding:10px;font:inherit}.driver-route-form button{background:#2864dc;color:#fff;border-radius:8px;padding:11px;font-weight:800}.driver-trip-slot{margin-top:14px}.driver-vehicle-status{margin-top:14px;padding:11px;border-radius:8px;background:#edf3ff;color:#245bc7;font-size:13px;font-weight:700}@media(max-width:700px){.driver-console{padding:25px 18px}.driver-tools{grid-template-columns:1fr}.driver-console-head{margin-bottom:18px}}
     .route-builder{grid-template-columns:repeat(2,minmax(0,1fr))!important}.route-builder .driver-tool{min-width:0}.saved-list{display:grid;gap:8px;margin-top:14px;max-height:210px;overflow:auto}.saved-row{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid #dfe6f0;border-radius:9px;background:#f8fbff;font-size:13px}.saved-row strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.saved-row small{display:block;color:#6e7d91;margin-top:2px}.saved-row button{margin-left:auto;flex:none;background:#fff0f0;color:#bd4141;border:1px solid #f0cccc;border-radius:7px;padding:6px 8px;font-size:12px;font-weight:800}.empty-list{margin:0;padding:12px;border:1px dashed #cfd9e7;border-radius:9px;color:#718097;font-size:13px}.coordinate-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.form-help{color:#718097;line-height:1.4}.route-list-tool{grid-column:1/-1}@media(max-width:700px){.route-builder{grid-template-columns:1fr!important}.route-list-tool{grid-column:auto}}
     .driver-console .driver-tools{grid-template-columns:repeat(2,minmax(0,1fr))!important}.driver-console .driver-tools .driver-tool{min-width:0}@media(max-width:700px){.driver-console .driver-tools{grid-template-columns:1fr!important}}
+    .alert-screen{min-height:100dvh;background:#f4f7fb;padding:clamp(25px,5vw,70px);color:#192a43}.alert-screen[hidden]{display:none}.alert-inner{max-width:900px;margin:auto}.alert-actions{display:flex;gap:9px}.notification-toggle,.alert-back{border-radius:9px;padding:11px 14px;font-weight:800}.notification-toggle{background:#2864dc;color:#fff}.alert-back{background:#10233f;color:#fff}.notice-card{background:#fff;border:1px solid #dfe6f0;border-left:5px solid #e05c42;border-radius:14px;padding:18px;margin:0 0 16px}.notice-card p{margin:5px 0;color:#6e7d91;line-height:1.55}.notice-link{display:inline-block;margin-top:10px;color:#2864dc;font-weight:800}.alert-list{display:grid;gap:11px}.alert-card{background:#fff;border:1px solid #dfe6f0;border-radius:13px;padding:16px}.alert-card h3{margin:0 0 7px;font-size:16px}.alert-card p{margin:0;color:#596b83;line-height:1.55;font-size:14px}.alert-card small{display:block;color:#8290a3;margin-top:10px}.toast-stack{position:fixed;right:16px;bottom:16px;z-index:50;display:grid;gap:8px;max-width:min(360px,calc(100vw - 32px));pointer-events:none}.toast{background:#10233f;color:#fff;border-radius:10px;padding:12px 14px;box-shadow:0 9px 28px #10233f44;font-size:13px;line-height:1.45}@media(max-width:640px){.alert-screen{padding:24px 18px}.alert-actions{width:100%;display:grid;grid-template-columns:1fr 1fr}.toast-stack{left:12px;right:12px;max-width:none}}
   </style>
 </head>
 <body>
@@ -41,11 +42,13 @@
   </div><section class="route-screen" id="route-screen" hidden><header class="route-head"><div><p class="eyebrow">BUS ROUTE</p><h1>노선 관리</h1><p>확인할 노선을 선택하면 지도에서 해당 구간을 볼 수 있습니다.</p></div><button class="route-back" id="route-back" type="button">지도 돌아가기</button></header><div class="route-cards" id="route-cards"><button class="route-card" data-route="jangjeon1" type="button"><i></i><strong>장전1</strong><span>장전동 · 부산대 일대</span></button><button class="route-card" data-route="jangjeon2" type="button"><i></i><strong>장전2</strong><span>장전역 · 구서역 일대</span></button><button class="route-card" data-route="bugok" type="button"><i></i><strong>부곡</strong><span>부곡동 · 금정구청 일대</span></button><button class="route-card" data-route="namsan1" type="button"><i></i><strong>남산1</strong><span>남산동 · 구서동 일대</span></button><button class="route-card" data-route="namsan2" type="button"><i></i><strong>남산2</strong><span>남산동 · 두실역 일대</span></button></div></section><section class="driver-console" id="driver-console" hidden><div class="driver-console-inner"><header class="driver-console-head"><div><p class="eyebrow">DRIVER CONSOLE</p><h1>기사 운행 관리</h1><p>노선을 만들고, GPS 위치를 공유하며 운행 차량 상태를 확인하세요.</p></div><button class="driver-close-console" id="driver-console-close" type="button">처음으로</button></header><div class="driver-tools"><section class="driver-tool"><h2>노선 만들기</h2><p>기본 노선을 골라 새 노선 이름으로 이용자 화면에 등록합니다.</p><form class="driver-route-form" id="driver-route-form"><input id="driver-route-name" maxlength="20" placeholder="예: 브니엘 셔틀" required><select id="driver-route-base"><option value="jangjeon1">장전1 경로 사용</option><option value="jangjeon2">장전2 경로 사용</option><option value="bugok">부곡 경로 사용</option><option value="namsan1">남산1 경로 사용</option><option value="namsan2">남산2 경로 사용</option></select><button type="submit">노선 등록하기</button><small id="driver-route-notice"></small></form></section><section class="driver-tool"><h2>위치 공유</h2><p>운행 시작을 누른 동안에만 현재 GPS 위치가 이용자 지도에 표시됩니다.</p><section class="trip-controls" id="trip-controls" hidden><button class="trip-start" id="trip-start" type="button">운행 시작 · GPS 공유</button><button class="trip-stop" id="trip-stop" type="button">운행 종료</button><p class="trip-status" id="trip-status" aria-live="polite"></p></section></section><section class="driver-tool"><h2>운행 차량</h2><p>현재 로그인한 기사의 차량 위치가 공유되면 이용자 지도에 표시됩니다.</p><div class="driver-vehicle-status" id="driver-vehicle-status">운행 대기 중</div></section></div></div></section><div class="driver-modal" id="driver-modal" hidden><section class="driver-card" role="dialog" aria-modal="true" aria-labelledby="driver-title"><button class="driver-close" id="driver-close" type="button" aria-label="닫기">×</button><h2 id="driver-title">기사 로그인</h2><p>기사 계정으로 로그인하면 운행 관리 화면으로 이동합니다.</p><form class="driver-form" id="driver-form"><label>이메일<input id="driver-email" type="email" autocomplete="email" placeholder="driver@example.com" required></label><label>비밀번호<input id="driver-password" type="password" autocomplete="current-password" placeholder="비밀번호" required></label><button class="driver-submit" id="driver-submit" type="submit">로그인</button><p class="driver-notice" id="driver-notice" aria-live="polite"></p></form></section></div><div class="gps-help-modal" id="gps-help-modal" hidden><section class="gps-help-card" role="dialog" aria-modal="true" aria-labelledby="gps-help-title"><button class="gps-help-close" id="gps-help-close" type="button" aria-label="닫기">×</button><h2 id="gps-help-title">GPS 연결이 필요해요</h2><p id="gps-help-message">위치 권한을 허용하면 현재 위치를 지도에 표시할 수 있습니다.</p><div class="gps-help-guide"><strong>연결하는 방법</strong><ol><li>위치 권한 창이 뜨면 <b>허용</b>을 선택하세요.</li><li>권한 창이 다시 안 뜨면 주소창 왼쪽의 자물쇠 또는 사이트 설정에서 <b>위치: 허용</b>으로 바꾸세요.</li><li>휴대폰은 설정에서 <b>위치 서비스</b>를 켜고, Safari 또는 사용 중인 브라우저의 위치 권한을 <b>허용</b>으로 바꾸세요.</li><li>아래 버튼을 눌러 다시 연결해 보세요.</li></ol></div><p class="gps-help-tip">현재 위치는 지도에 표시할 때만 사용되며, 이 기능으로 저장되지 않습니다.</p><button class="gps-help-retry" id="gps-help-retry" type="button">GPS 다시 연결하기</button></section></div>
   <script>const c=document.getElementById('clock');function tick(){c.textContent=new Intl.DateTimeFormat('ko-KR',{dateStyle:'medium',timeStyle:'medium'}).format(new Date())}tick();setInterval(tick,1000);const mapRoot=document.getElementById('kakao-map');mapRoot.style.minHeight='430px';let mapStarted=false;function showBackupMap(){if(mapStarted)return;mapRoot.innerHTML='<iframe title="금정구 지도" src="https://www.openstreetmap.org/export/embed.html?bbox=129.055%2C35.218%2C129.132%2C35.275&amp;layer=mapnik&amp;marker=35.2426%2C129.0926" style="width:100%;height:100%;border:0" loading="eager"></iframe>'}function initKakaoMap(){if(mapStarted)return;try{const center=new kakao.maps.LatLng(35.2426,129.0926);const map=new kakao.maps.Map(mapRoot,{center,level:5});mapStarted=true;window.busMap=map;map.setZoomable(true);map.addControl(new kakao.maps.ZoomControl(),kakao.maps.ControlPosition.RIGHT);window.dispatchEvent(new Event('busmapready'));const repairMap=()=>{if(window.busMap){window.busMap.relayout();window.busMap.setCenter(center)}};window.addEventListener('resize',repairMap);requestAnimationFrame(repairMap);setTimeout(repairMap,250)}catch(error){showBackupMap()}}let attempts=0;const sdkWait=setInterval(()=>{if(window.kakao&&kakao.maps){clearInterval(sdkWait);try{kakao.maps.load(initKakaoMap)}catch(error){showBackupMap()}}else if(++attempts>=15){clearInterval(sdkWait);showBackupMap()}},200);const modal=document.getElementById('driver-modal');document.getElementById('driver-close').onclick=()=>modal.hidden=true;modal.onclick=e=>{if(e.target===modal)modal.hidden=true};</script>
   <script>
+    document.body.insertAdjacentHTML('beforeend', `<section class="alert-screen" id="alert-screen" hidden><div class="alert-inner"><header class="route-head"><div><p class="eyebrow">NOTIFICATION CENTER</p><h1>알림 센터</h1><p>셔틀 신청과 노선 변경 소식을 확인하세요.</p></div><div class="alert-actions"><button class="notification-toggle" id="notification-toggle" type="button">기기 알림 켜기</button><button class="alert-back" id="alert-back" type="button">지도 돌아가기</button></div></header><article class="notice-card"><strong>중요 공지 · 브니엘고등학교 - 통합버스</strong><p>브니엘여자고등학교 통합버스 공지와 셔틀 신청 일정을 확인하세요.</p><a class="notice-link" href="https://peniel.unibus.kr/#!/notice" target="_blank" rel="noopener">통합버스 공지 확인하기</a></article><section class="alert-list" id="alert-list"><p class="empty-list">새로운 알림이 없습니다.</p></section></div></section><div class="toast-stack" id="toast-stack" aria-live="polite"></div>`);
     const roleScreen = document.getElementById('role-screen');
     const dashboard = document.getElementById('dashboard');
     const driverModal = document.getElementById('driver-modal');
     const driverConsole = document.getElementById('driver-console');
     const routeScreen = document.getElementById('route-screen');
+    const alertScreen = document.getElementById('alert-screen');
     const routeCards = document.getElementById('route-cards');
     const routeDisplay = document.getElementById('route-display');
     const routePlans = {
@@ -77,6 +80,7 @@
       driverModal.hidden = true;
       driverConsole.hidden = true;
       routeScreen.hidden = true;
+      alertScreen.hidden = true;
       dashboard.hidden = true;
       roleScreen.hidden = false;
       if (location.hash) history.replaceState(null, '', location.pathname + location.search);
@@ -84,6 +88,7 @@
     const openDashboard = () => {
       roleScreen.hidden = true;
       routeScreen.hidden = true;
+      alertScreen.hidden = true;
       dashboard.hidden = false;
       requestAnimationFrame(() => {
         window.dispatchEvent(new Event('resize'));
@@ -95,6 +100,7 @@
       roleScreen.hidden = true;
       dashboard.hidden = true;
       routeScreen.hidden = true;
+      alertScreen.hidden = true;
       driverModal.hidden = true;
       driverConsole.hidden = false;
     };
@@ -109,6 +115,8 @@
       routeScreen.hidden = false;
     };
     document.getElementById('route-back').onclick = openDashboard;
+    document.getElementById('alert-back').onclick = openDashboard;
+    document.querySelector('a[href="#alerts"]').onclick = event => { event.preventDefault(); dashboard.hidden = true; routeScreen.hidden = true; alertScreen.hidden = false; };
     routeCards.onclick = event => {
       const card = event.target.closest('.route-card');
       if (!card) return;
@@ -146,6 +154,7 @@
       <section class="driver-tool route-list-tool"><h2>등록 노선 목록</h2><p>등록된 모든 노선입니다. 내 노선은 여기에서 삭제할 수 있습니다.</p><div class="saved-list route-list" id="registered-routes"><p class="empty-list">등록된 노선이 없습니다.</p></div></section>
       <section class="driver-tool"><h2>위치 공유</h2><p>운행 시작을 누른 동안에만 현재 GPS 위치가 이용자 지도에 표시됩니다.</p><section class="trip-controls" id="trip-controls" hidden><button class="trip-start" id="trip-start" type="button">운행 시작 · GPS 공유</button><button class="trip-stop" id="trip-stop" type="button">운행 종료</button><p class="trip-status" id="trip-status" aria-live="polite"></p></section></section>
       <section class="driver-tool"><h2>운행 차량</h2><p>현재 로그인한 기사의 차량 위치가 공유되면 이용자 지도에 표시됩니다.</p><div class="driver-vehicle-status" id="driver-vehicle-status">운행 대기 중</div></section>`;
+    document.querySelector('.route-list-tool').insertAdjacentHTML('afterend', `<section class="driver-tool"><h2>셔틀 신청 알림 등록</h2><p>통합버스 공지가 올라오면 신청 기간과 가격을 입력해 이용자에게 알립니다.</p><form class="driver-route-form" id="application-alert-form"><input id="application-start" type="date" required><input id="application-end" type="date" required><input id="application-price" maxlength="30" placeholder="가격 예: 45,000원" required><input id="application-link" type="url" value="https://peniel.unibus.kr/#!/notice" required><button type="submit">신청 알림 보내기</button><small id="application-alert-notice"></small></form></section>`);
   </script>
   <script>
     let personalLocationWatchId = null;
@@ -222,6 +231,47 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
+    const alertList = document.getElementById('alert-list');
+    const toastStack = document.getElementById('toast-stack');
+    const alertToggle = document.getElementById('notification-toggle');
+    let knownAlertIds = new Set();
+    const showToast = message => {
+      const toast = document.createElement('div'); toast.className = 'toast'; toast.textContent = message; toastStack.prepend(toast);
+      while (toastStack.children.length > 4) toastStack.lastElementChild.remove();
+      setTimeout(() => toast.remove(), 9000);
+    };
+    const sendDeviceAlert = alert => {
+      showToast(alert.title + ' · ' + alert.message);
+      if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+      if ('Notification' in window && Notification.permission === 'granted') new Notification(alert.title, { body: alert.message });
+    };
+    const renderAlerts = alerts => {
+      alertList.replaceChildren();
+      if (!alerts.length) { const empty = document.createElement('p'); empty.className = 'empty-list'; empty.textContent = '새로운 알림이 없습니다.'; alertList.append(empty); return; }
+      alerts.sort((a,b) => String(b.createdAt?.seconds || '').localeCompare(String(a.createdAt?.seconds || ''))).forEach(alert => {
+        const card = document.createElement('article'); card.className = 'alert-card';
+        const title = document.createElement('h3'); title.textContent = alert.title || '새 알림';
+        const message = document.createElement('p'); message.textContent = alert.message || '';
+        const date = document.createElement('small'); date.textContent = alert.createdAt?.toDate ? alert.createdAt.toDate().toLocaleString('ko-KR') : '방금 전';
+        card.append(title, message);
+        if (alert.link) { const link = document.createElement('a'); link.className = 'notice-link'; link.href = alert.link; link.target = '_blank'; link.rel = 'noopener'; link.textContent = '신청 사이트 열기'; card.append(link); }
+        card.append(date); alertList.append(card);
+      });
+    };
+    if ('Notification' in window) { alertToggle.textContent = Notification.permission === 'granted' ? '기기 알림 켜짐' : '기기 알림 켜기'; }
+    alertToggle.addEventListener('click', async () => {
+      if (!('Notification' in window)) { showToast('이 브라우저는 기기 알림을 지원하지 않습니다.'); return; }
+      const permission = await Notification.requestPermission();
+      alertToggle.textContent = permission === 'granted' ? '기기 알림 켜짐' : '기기 알림 권한 필요';
+      if (permission === 'granted') showToast('기기 알림을 켰습니다.');
+    });
+    onSnapshot(collection(db, 'alerts'), snapshot => {
+      const alerts = snapshot.docs.map(item => ({id:item.id,...item.data()}));
+      const incoming = alerts.filter(item => knownAlertIds.size && !knownAlertIds.has(item.id));
+      knownAlertIds = new Set(alerts.map(item => item.id));
+      renderAlerts(alerts);
+      incoming.forEach(sendDeviceAlert);
+    }, () => { alertList.innerHTML = '<p class="empty-list">알림을 불러오지 못했습니다.</p>'; });
     const form = document.getElementById('driver-form');
     const notice = document.getElementById('driver-notice');
     const submit = document.getElementById('driver-submit');
@@ -264,6 +314,8 @@
     const savedRouteNames = document.getElementById('saved-route-names');
     const savedStops = document.getElementById('saved-stops');
     const registeredRoutes = document.getElementById('registered-routes');
+    const applicationAlertForm = document.getElementById('application-alert-form');
+    const applicationAlertNotice = document.getElementById('application-alert-notice');
     let routeNames = [];
     let stops = [];
     let savedRoutes = [];
@@ -275,7 +327,7 @@
       button.type = 'button'; button.textContent = '삭제';
       button.onclick = async () => {
         if (!confirm('이 항목을 삭제할까요?')) return;
-        try { await deleteDoc(doc(db, collectionName, id)); }
+        try { if (collectionName === 'routes') await addDoc(collection(db, 'alerts'), { title: '셔틀 경로가 변경됐어요', message: refreshText + '이(가) 삭제되었습니다.', createdBy: auth.currentUser.uid, createdAt: serverTimestamp(), type: 'route' }); await deleteDoc(doc(db, collectionName, id)); }
         catch { driverRouteNotice.style.color = '#c34c4c'; driverRouteNotice.textContent = refreshText + '을(를) 삭제하지 못했습니다.'; }
       };
       return button;
@@ -313,11 +365,22 @@
       if (!name || !Number.isFinite(lat) || !Number.isFinite(lng) || !auth.currentUser) return;
       await addDoc(collection(db, 'stops'), { name, lat, lng, createdBy: auth.currentUser.uid, createdAt: serverTimestamp() }); stopForm.reset();
     });
+    applicationAlertForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (!auth.currentUser) return;
+      const start = document.getElementById('application-start').value;
+      const end = document.getElementById('application-end').value;
+      const price = document.getElementById('application-price').value.trim();
+      const link = document.getElementById('application-link').value.trim();
+      if (!start || !end || !price || !link) return;
+      try { await addDoc(collection(db, 'alerts'), { title: '분기별 셔틀 신청 안내', message: '신청 기간: ' + start + ' ~ ' + end + ' · 가격: ' + price, link, createdBy: auth.currentUser.uid, createdAt: serverTimestamp(), type: 'application' }); applicationAlertForm.reset(); document.getElementById('application-link').value = 'https://peniel.unibus.kr/#!/notice'; applicationAlertNotice.style.color = '#158461'; applicationAlertNotice.textContent = '이용자 알림 센터에 등록했습니다.'; }
+      catch { applicationAlertNotice.style.color = '#c34c4c'; applicationAlertNotice.textContent = '알림을 저장하지 못했습니다. Firestore 규칙을 확인해 주세요.'; }
+    });
     driverRouteForm.addEventListener('submit', async event => {
       event.preventDefault(); const nameId = routeNameSelect.value; const nameItem = routeNames.find(item => item.id === nameId); const selectedStops = Array.from(stopSelect.selectedOptions).map(option => stops.find(item => item.id === option.value)).filter(Boolean);
       if (!nameItem || selectedStops.length < 2 || !auth.currentUser) { driverRouteNotice.style.color = '#c34c4c'; driverRouteNotice.textContent = '노선 이름과 위치 2곳 이상을 선택해 주세요.'; return; }
       driverRouteNotice.textContent = '노선을 등록하고 있습니다…';
-      try { await addDoc(collection(db, 'routes'), { name: nameItem.name, nameId, stops: selectedStops.map(({name,lat,lng}) => ({name,lat,lng})), createdBy: auth.currentUser.uid, createdAt: serverTimestamp() }); driverRouteForm.reset(); driverRouteNotice.style.color = '#158461'; driverRouteNotice.textContent = '등록되었습니다. 이용자 노선 관리에서 바로 볼 수 있어요.'; }
+      try { await addDoc(collection(db, 'routes'), { name: nameItem.name, nameId, stops: selectedStops.map(({name,lat,lng}) => ({name,lat,lng})), createdBy: auth.currentUser.uid, createdAt: serverTimestamp() }); await addDoc(collection(db, 'alerts'), { title: '셔틀 경로가 변경됐어요', message: nameItem.name + ' 노선이 등록 또는 변경되었습니다.', createdBy: auth.currentUser.uid, createdAt: serverTimestamp(), type: 'route' }); driverRouteForm.reset(); driverRouteNotice.style.color = '#158461'; driverRouteNotice.textContent = '등록되었습니다. 이용자 노선 관리에서 바로 볼 수 있어요.'; }
       catch { driverRouteNotice.style.color = '#c34c4c'; driverRouteNotice.textContent = '노선을 저장하지 못했습니다. Firestore 규칙을 확인해 주세요.'; }
     });
     onSnapshot(collection(db, 'routeNames'), snapshot => { routeNames = snapshot.docs.map(item => ({id:item.id,...item.data()})); renderRouteNames(); }, () => empty(savedRouteNames, '노선 이름을 불러오지 못했습니다.'));
@@ -402,17 +465,13 @@
     });
   </script>
 </body></html>
-143:      <section class="driver-tool"><h2>1. 노선 이름 관리</h2><p>한 번 만든 이름은 이후 노선 등록 때 선택해서 사용합니다.</p><form class="driver-route-form" id="route-name-form"><input id="route-name-input" maxlength="20" placeholder="예: 브니엘 셔틀" required><button type="submit">이름 저장</button></form><div class="saved-list" id="saved-route-names"><p class="empty-list">저장된 노선 이름이 없습니다.</p></div></section>
-144:      <section class="driver-tool"><h2>2. 위치 추가</h2><p>정류장 또는 경유지의 이름과 위도·경도를 저장합니다.</p><form class="driver-route-form" id="stop-form"><input id="stop-name-input" maxlength="30" placeholder="위치 이름 예: 브니엘여고" required><div class="coordinate-row"><input id="stop-lat-input" type="number" step="any" placeholder="위도 예: 35.2426" required><input id="stop-lng-input" type="number" step="any" placeholder="경도 예: 129.0926" required></div><button type="submit">위치 저장</button></form><div class="saved-list" id="saved-stops"><p class="empty-list">저장된 위치가 없습니다.</p></div></section>
-146:      <section class="driver-tool route-list-tool"><h2>등록 노선 목록</h2><p>등록된 모든 노선입니다. 내 노선은 여기에서 삭제할 수 있습니다.</p><div class="saved-list route-list" id="registered-routes"><p class="empty-list">등록된 노선이 없습니다.</p></div></section>
-260:    const routeNameForm = document.getElementById('route-name-form');
-261:    const stopForm = document.getElementById('stop-form');
-266:    const registeredRoutes = document.getElementById('registered-routes');
-267:    let routeNames = [];
-291:      if (!routeNames.length) return empty(savedRouteNames, '저장된 노선 이름이 없습니다.');
-293:      routeNames.forEach(item => { routeNameSelect.add(new Option(item.name, item.id)); addSavedRow(savedRouteNames, item.name, '노선 이름', item, 'routeNames', '노선 이름'); });
-309:      await addDoc(collection(db, 'routeNames'), { name, createdBy: auth.currentUser.uid, createdAt: serverTimestamp() }); routeNameForm.reset();
-314:      await addDoc(collection(db, 'stops'), { name, lat, lng, createdBy: auth.currentUser.uid, createdAt: serverTimestamp() }); stopForm.reset();
-317:      event.preventDefault(); const nameId = routeNameSelect.value; const nameItem = routeNames.find(item => item.id === nameId); const selectedStops = Array.from(stopSelect.selectedOptions).map(option => stops.find(item => item.id === option.value)).filter(Boolean);
-323:    onSnapshot(collection(db, 'routeNames'), snapshot => { routeNames = snapshot.docs.map(item => ({id:item.id,...item.data()})); renderRouteNames(); }, () => empty(savedRouteNames, '노선 이름을 불러오지 못했습니다.'));
-324:    onSnapshot(collection(db, 'stops'), snapshot => { stops = snapshot.docs.map(item => ({id:item.id,...item.data()})); renderStops(); }, () => empty(savedStops, '위치를 불러오지 못했습니다.'));
+31:    .alert-screen{min-height:100dvh;background:#f4f7fb;padding:clamp(25px,5vw,70px);color:#192a43}.alert-screen[hidden]{display:none}.alert-inner{max-width:900px;margin:auto}.alert-actions{display:flex;gap:9px}.notification-toggle,.alert-back{border-radius:9px;padding:11px 14px;font-weight:800}.notification-toggle{background:#2864dc;color:#fff}.alert-back{background:#10233f;color:#fff}.notice-card{background:#fff;border:1px solid #dfe6f0;border-left:5px solid #e05c42;border-radius:14px;padding:18px;margin:0 0 16px}.notice-card p{margin:5px 0;color:#6e7d91;line-height:1.55}.notice-link{display:inline-block;margin-top:10px;color:#2864dc;font-weight:800}.alert-list{display:grid;gap:11px}.alert-card{background:#fff;border:1px solid #dfe6f0;border-radius:13px;padding:16px}.alert-card h3{margin:0 0 7px;font-size:16px}.alert-card p{margin:0;color:#596b83;line-height:1.55;font-size:14px}.alert-card small{display:block;color:#8290a3;margin-top:10px}.toast-stack{position:fixed;right:16px;bottom:16px;z-index:50;display:grid;gap:8px;max-width:min(360px,calc(100vw - 32px));pointer-events:none}.toast{background:#10233f;color:#fff;border-radius:10px;padding:12px 14px;box-shadow:0 9px 28px #10233f44;font-size:13px;line-height:1.45}@media(max-width:640px){.alert-screen{padding:24px 18px}.alert-actions{width:100%;display:grid;grid-template-columns:1fr 1fr}.toast-stack{left:12px;right:12px;max-width:none}}
+45:    document.body.insertAdjacentHTML('beforeend', `<section class="alert-screen" id="alert-screen" hidden><div class="alert-inner"><header class="route-head"><div><p class="eyebrow">NOTIFICATION CENTER</p><h1>알림 센터</h1><p>셔틀 신청과 노선 변경 소식을 확인하세요.</p></div><div class="alert-actions"><button class="notification-toggle" id="notification-toggle" type="button">기기 알림 켜기</button><button class="alert-back" id="alert-back" type="button">지도 돌아가기</button></div></header><article class="notice-card"><strong>중요 공지 · 브니엘고등학교 - 통합버스</strong><p>브니엘여자고등학교 통합버스 공지와 셔틀 신청 일정을 확인하세요.</p><a class="notice-link" href="https://peniel.unibus.kr/#!/notice" target="_blank" rel="noopener">통합버스 공지 확인하기</a></article><section class="alert-list" id="alert-list"><p class="empty-list">새로운 알림이 없습니다.</p></section></div></section><div class="toast-stack" id="toast-stack" aria-live="polite"></div>`);
+51:    const alertScreen = document.getElementById('alert-screen');
+157:    document.querySelector('.route-list-tool').insertAdjacentHTML('afterend', `<section class="driver-tool"><h2>셔틀 신청 알림 등록</h2><p>통합버스 공지가 올라오면 신청 기간과 가격을 입력해 이용자에게 알립니다.</p><form class="driver-route-form" id="application-alert-form"><input id="application-start" type="date" required><input id="application-end" type="date" required><input id="application-price" maxlength="30" placeholder="가격 예: 45,000원" required><input id="application-link" type="url" value="https://peniel.unibus.kr/#!/notice" required><button type="submit">신청 알림 보내기</button><small id="application-alert-notice"></small></form></section>`);
+236:    const alertToggle = document.getElementById('notification-toggle');
+268:    onSnapshot(collection(db, 'alerts'), snapshot => {
+317:    const applicationAlertForm = document.getElementById('application-alert-form');
+330:        try { if (collectionName === 'routes') await addDoc(collection(db, 'alerts'), { title: '셔틀 경로가 변경됐어요', message: refreshText + '이(가) 삭제되었습니다.', createdBy: auth.currentUser.uid, createdAt: serverTimestamp(), type: 'route' }); await deleteDoc(doc(db, collectionName, id)); }
+376:      try { await addDoc(collection(db, 'alerts'), { title: '분기별 셔틀 신청 안내', message: '신청 기간: ' + start + ' ~ ' + end + ' · 가격: ' + price, link, createdBy: auth.currentUser.uid, createdAt: serverTimestamp(), type: 'application' }); applicationAlertForm.reset(); document.getElementById('application-link').value = 'https://peniel.unibus.kr/#!/notice'; applicationAlertNotice.style.color = '#158461'; applicationAlertNotice.textContent = '이용자 알림 센터에 등록했습니다.'; }
+383:      try { await addDoc(collection(db, 'routes'), { name: nameItem.name, nameId, stops: selectedStops.map(({name,lat,lng}) => ({name,lat,lng})), createdBy: auth.currentUser.uid, createdAt: serverTimestamp() }); await addDoc(collection(db, 'alerts'), { title: '셔틀 경로가 변경됐어요', message: nameItem.name + ' 노선이 등록 또는 변경되었습니다.', createdBy: auth.currentUser.uid, createdAt: serverTimestamp(), type: 'route' }); driverRouteForm.reset(); driverRouteNotice.style.color = '#158461'; driverRouteNotice.textContent = '등록되었습니다. 이용자 노선 관리에서 바로 볼 수 있어요.'; }
