@@ -29,6 +29,7 @@
     .route-builder{grid-template-columns:repeat(2,minmax(0,1fr))!important}.route-builder .driver-tool{min-width:0}.saved-list{display:grid;gap:8px;margin-top:14px;max-height:260px;overflow:auto}.selected-stop-order{max-height:190px;margin-top:7px}.order-help{margin:14px 0 -4px!important;font-weight:800;color:#40516a!important}.saved-row{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #dfe6f0;border-radius:9px;background:#f8fbff;font-size:14px;cursor:pointer}.saved-row:has(input:checked){border-color:#2864dc;background:#edf3ff}.saved-row input[type="checkbox"]{width:18px;height:18px;accent-color:#2864dc;flex:none}.saved-row strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.saved-row small{display:block;color:#6e7d91;margin-top:2px}.order-row{cursor:grab}.order-row:active{cursor:grabbing}.order-row.dragging{opacity:.45;border-style:dashed}.drag-handle{font-size:18px;color:#8290a3;letter-spacing:-3px;line-height:1}.saved-row button{margin-left:auto;flex:none;background:#fff0f0;color:#bd4141;border:1px solid #f0cccc;border-radius:7px;padding:6px 8px;font-size:12px;font-weight:800}.saved-row .edit-route{margin-left:auto;background:#edf3ff;color:#245bc7;border-color:#c9dafb}.saved-row .edit-route+button{margin-left:0}.empty-list{margin:0;padding:12px;border:1px dashed #cfd9e7;border-radius:9px;color:#718097;font-size:13px}.coordinate-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.form-help{color:#718097;line-height:1.4}.route-list-tool{grid-column:1/-1}@media(max-width:700px){.route-builder{grid-template-columns:1fr!important}.route-list-tool{grid-column:auto}.coordinate-row{grid-template-columns:1fr}}
     .driver-console .driver-tools{grid-template-columns:repeat(2,minmax(0,1fr))!important}.driver-console .driver-tools .driver-tool{min-width:0}@media(max-width:700px){.driver-console .driver-tools{grid-template-columns:1fr!important}}
     .alert-screen{min-height:100dvh;background:#f4f7fb;padding:clamp(25px,5vw,70px);color:#192a43}.alert-screen[hidden]{display:none}.alert-inner{max-width:900px;margin:auto}.dashboard-alert-panel{padding:0 0 24px;max-width:900px}.alert-actions{display:flex;gap:9px}.notification-toggle,.alert-back{border-radius:9px;padding:11px 14px;font-weight:800}.notification-toggle{background:#2864dc;color:#fff}.alert-back{background:#10233f;color:#fff}.notice-card{background:#fff;border:1px solid #dfe6f0;border-left:5px solid #e05c42;border-radius:14px;padding:18px;margin:0 0 16px}.notice-card p{margin:5px 0;color:#6e7d91;line-height:1.55}.notice-link{display:inline-block;margin-top:10px;color:#2864dc;font-weight:800}.alert-list{display:grid;gap:11px}.alert-card{background:#fff;border:1px solid #dfe6f0;border-radius:13px;padding:16px}.alert-card h3{margin:0 0 7px;font-size:16px}.alert-card p{margin:0;color:#596b83;line-height:1.55;font-size:14px}.alert-card small{display:block;color:#8290a3;margin-top:10px}.toast-stack{position:fixed;right:16px;bottom:16px;z-index:50;display:grid;gap:8px;max-width:min(360px,calc(100vw - 32px));pointer-events:none}.toast{background:#10233f;color:#fff;border-radius:10px;padding:12px 14px;box-shadow:0 9px 28px #10233f44;font-size:13px;line-height:1.45}@media(max-width:640px){.alert-screen{padding:24px 18px}.dashboard-alert-panel{padding:0 14px 24px}.alert-actions{width:100%;display:grid;grid-template-columns:1fr 1fr}.toast-stack{left:12px;right:12px;max-width:none}}
+    .stop-focus{display:block;width:100%;padding:8px;text-align:left;background:transparent;color:#245bc7;border-radius:6px}.stop-focus:hover,.stop-focus:focus-visible{background:#e2ecff}.kakao-map img{max-width:none}
   </style>
 </head>
 <body>
@@ -37,10 +38,10 @@
     <aside class="sidebar"><nav class="nav"><a class="active" href="#map"><span>◉</span>실시간 위치</a><a href="#alerts"><span>◌</span>알림 센터</a></nav><div class="sidebar-bottom"><span class="live-dot">●</span> 시스템 정상 운영 중<br/>GPS 수신 상태: 양호</div></aside>
     <main><header class="top"><div><div class="eyebrow" style="display:flex;align-items:center;gap:8px;color:#111;font-weight:800"><img src="pniel-logo.jpeg" alt="브니엘여자고등학교 로고" style="width:38px;height:38px;border-radius:50%;object-fit:cover">브니엘여자고등학교</div><h1 id="page-title">실시간 차량 위치</h1></div><div class="top-actions"><div class="clock" id="clock"></div><button class="refresh" id="current-location">⌖ 현재 위치</button><span id="refresh" hidden></span></div></header>
       <section class="content"><div class="panel" id="map"><div class="panel-head"><div><div class="panel-title">운행 지도</div><div class="sub" id="route-display">부산광역시 금정구 · 카카오맵</div></div></div><div class="map live-map" aria-label="부산광역시 금정구 차량 위치 지도"><div id="kakao-map" class="kakao-map"></div></div></div>
-      <div class="panel" id="fleet"><div class="panel-head"><div><div class="panel-title">내 탑승 정보</div><div class="sub" id="arrival-estimate" hidden></div></div><button class="preference-open" id="preference-open" type="button">즐겨찾기 설정</button></div><div class="user-preferences" id="user-preferences" hidden><label>자주 이용하는 노선<select id="preferred-route"><option value="">노선을 선택하세요</option></select></label><label>내 탑승 장소<select id="preferred-stop" disabled><option value="">장소를 선택하세요</option></select></label></div><div class="panel-head"><div><div class="panel-title">노선</div></div></div><div class="fleet" id="user-routes"><p class="empty-list">등록된 노선이 없습니다.</p></div></div></section>
+      <div class="panel" id="fleet"><div class="panel-head"><div><div class="panel-title">내 탑승 정보</div><div class="sub" id="arrival-estimate" aria-live="polite"></div></div><button class="preference-open" id="preference-open" type="button">즐겨찾기 설정</button></div><div class="user-preferences" id="user-preferences" hidden><label>자주 이용하는 노선<select id="preferred-route"><option value="">노선을 선택하세요</option></select></label><label>내 탑승 장소<select id="preferred-stop" disabled><option value="">장소를 선택하세요</option></select></label></div><div class="panel-head"><div><div class="panel-title">노선</div></div></div><div class="fleet" id="user-routes"><p class="empty-list">등록된 노선이 없습니다.</p></div></div></section>
     </main>
   </div><section class="route-screen" id="route-screen" hidden><header class="route-head"><div><p class="eyebrow">BUS ROUTE</p><h1>노선 관리</h1><p>기사가 등록한 노선만 이곳에 표시됩니다.</p></div><button class="route-back" id="route-back" type="button">지도 돌아가기</button></header><div class="route-cards" id="route-cards"><p class="empty-list" id="route-empty">등록된 노선이 없습니다.</p></div></section><section class="alert-screen" id="alert-screen" hidden><div class="alert-inner"><header class="route-head"><div><p class="eyebrow">NOTIFICATION CENTER</p><h1>알림 센터</h1><p>셔틀 신청과 노선 변경 소식을 확인하세요.</p></div><div class="alert-actions"><button class="notification-toggle" id="notification-toggle" type="button">기기 알림 켜기</button><button class="alert-back" id="alert-back" type="button">지도 돌아가기</button></div></header><article class="notice-card"><strong>중요 공지 · 브니엘고등학교 - 통합버스</strong><p>브니엘여자고등학교 통합버스 공지와 셔틀 신청 일정을 확인하세요.</p><a class="notice-link" href="https://peniel.unibus.kr/#!/notice" target="_blank" rel="noopener">통합버스 공지 확인하기</a></article><section class="alert-list" id="alert-list"><p class="empty-list">새로운 알림이 없습니다.</p></section></div></section><div class="toast-stack" id="toast-stack" aria-live="polite"></div><section class="driver-console" id="driver-console" hidden><div class="driver-console-inner"><header class="driver-console-head"><div><div class="eyebrow" style="display:flex;align-items:center;gap:8px;color:#111;font-weight:800"><img src="pniel-logo.jpeg" alt="브니엘여자고등학교 로고" style="width:38px;height:38px;border-radius:50%;object-fit:cover">브니엘여자고등학교</div><h1>기사 운행 관리</h1></div><button class="driver-close-console" id="driver-console-close" type="button">처음으로</button></header><div class="driver-tools"></div></div></section><div class="driver-modal" id="driver-modal" hidden><section class="driver-card" role="dialog" aria-modal="true" aria-labelledby="driver-title"><button class="driver-close" id="driver-close" type="button" aria-label="닫기">×</button><h2 id="driver-title">기사 로그인</h2><p>기사 계정으로 로그인하면 운행 관리 화면으로 이동합니다.</p><form class="driver-form" id="driver-form"><label>이메일<input id="driver-email" type="email" autocomplete="email" placeholder="driver@example.com" required></label><label>비밀번호<input id="driver-password" type="password" autocomplete="current-password" placeholder="비밀번호" required></label><button class="driver-submit" id="driver-submit" type="submit">로그인</button><p class="driver-notice" id="driver-notice" aria-live="polite"></p></form></section></div><div class="gps-help-modal" id="gps-help-modal" hidden><section class="gps-help-card" role="dialog" aria-modal="true" aria-labelledby="gps-help-title"><button class="gps-help-close" id="gps-help-close" type="button" aria-label="닫기">×</button><h2 id="gps-help-title">GPS 연결이 필요해요</h2><p id="gps-help-message">위치 권한을 허용하면 현재 위치를 지도에 표시할 수 있습니다.</p><div class="gps-help-guide"><strong>연결하는 방법</strong><ol><li>위치 권한 창이 뜨면 <b>허용</b>을 선택하세요.</li><li>권한 창이 다시 안 뜨면 주소창 왼쪽의 자물쇠 또는 사이트 설정에서 <b>위치: 허용</b>으로 바꾸세요.</li><li>휴대폰은 설정에서 <b>위치 서비스</b>를 켜고, Safari 또는 사용 중인 브라우저의 위치 권한을 <b>허용</b>으로 바꾸세요.</li><li>아래 버튼을 눌러 다시 연결해 보세요.</li></ol></div><p class="gps-help-tip">현재 위치는 지도에 표시할 때만 사용되며, 이 기능으로 저장되지 않습니다.</p><button class="gps-help-retry" id="gps-help-retry" type="button">GPS 다시 연결하기</button></section></div>
-  <script>const c=document.getElementById('clock');function tick(){c.textContent=new Intl.DateTimeFormat('ko-KR',{dateStyle:'medium',timeStyle:'medium'}).format(new Date())}tick();setInterval(tick,1000);const mapRoot=document.getElementById('kakao-map');mapRoot.style.minHeight='430px';let mapStarted=false;function showBackupMap(){if(mapStarted)return;mapRoot.innerHTML='<iframe title="금정구 지도" src="https://www.openstreetmap.org/export/embed.html?bbox=129.055%2C35.218%2C129.132%2C35.275&amp;layer=mapnik&amp;marker=35.2426%2C129.0926" style="width:100%;height:100%;border:0" loading="eager"></iframe>'}function initKakaoMap(){if(mapStarted)return;try{const center=new kakao.maps.LatLng(35.2426,129.0926);const map=new kakao.maps.Map(mapRoot,{center,level:5});mapStarted=true;window.busMap=map;map.setZoomable(true);map.addControl(new kakao.maps.ZoomControl(),kakao.maps.ControlPosition.RIGHT);window.dispatchEvent(new Event('busmapready'));const repairMap=()=>{if(window.busMap){window.busMap.relayout();window.busMap.setCenter(center)}};window.addEventListener('resize',repairMap);requestAnimationFrame(repairMap);setTimeout(repairMap,250)}catch(error){showBackupMap()}}let attempts=0;const sdkWait=setInterval(()=>{if(window.kakao&&kakao.maps){clearInterval(sdkWait);try{kakao.maps.load(initKakaoMap)}catch(error){showBackupMap()}}else if(++attempts>=15){clearInterval(sdkWait);showBackupMap()}},200);const modal=document.getElementById('driver-modal');document.getElementById('driver-close').onclick=()=>modal.hidden=true;modal.onclick=e=>{if(e.target===modal)modal.hidden=true};</script>
+  <script>const c=document.getElementById('clock');function tick(){c.textContent=new Intl.DateTimeFormat('ko-KR',{dateStyle:'medium',timeStyle:'medium'}).format(new Date())}tick();setInterval(tick,1000);const mapRoot=document.getElementById('kakao-map');mapRoot.style.minHeight='430px';let mapStarted=false;function showBackupMap(){if(mapStarted)return;mapRoot.innerHTML='<iframe title="금정구 지도" src="https://www.openstreetmap.org/export/embed.html?bbox=129.055%2C35.218%2C129.132%2C35.275&amp;layer=mapnik&amp;marker=35.2426%2C129.0926" style="width:100%;height:100%;border:0" loading="eager"></iframe>'}function initKakaoMap(){if(mapStarted)return;try{const center=new kakao.maps.LatLng(35.2426,129.0926);const map=new kakao.maps.Map(mapRoot,{center,level:5});mapStarted=true;window.busMap=map;map.setZoomable(true);map.addControl(new kakao.maps.ZoomControl(),kakao.maps.ControlPosition.RIGHT);window.dispatchEvent(new Event('busmapready'));const repairMap=()=>{if(window.busMap){const current=window.busMap.getCenter();window.busMap.relayout();if(current)window.busMap.setCenter(current)}};window.addEventListener('resize',repairMap);if(window.ResizeObserver)new ResizeObserver(()=>requestAnimationFrame(repairMap)).observe(mapRoot);requestAnimationFrame(repairMap);setTimeout(repairMap,250)}catch(error){showBackupMap()}}let attempts=0;const sdkWait=setInterval(()=>{if(window.kakao&&kakao.maps){clearInterval(sdkWait);try{kakao.maps.load(initKakaoMap)}catch(error){showBackupMap()}}else if(++attempts>=15){clearInterval(sdkWait);showBackupMap()}},200);const modal=document.getElementById('driver-modal');document.getElementById('driver-close').onclick=()=>modal.hidden=true;modal.onclick=e=>{if(e.target===modal)modal.hidden=true};</script>
   <script>
     const roleScreen = document.getElementById('role-screen');
     const dashboard = document.getElementById('dashboard');
@@ -73,7 +74,7 @@
     const mapMarkerImage = (src, width = 44, height = 52) => new kakao.maps.MarkerImage(src, new kakao.maps.Size(width, height), { offset: new kakao.maps.Point(width / 2, height) });
     const userMarkerIcon = () => mapMarkerImage(svgIcon('#2864dc', '#ffffff', '나'));
     const placeMarkerIcon = () => mapMarkerImage(svgIcon('#e79d32', '#ffffff', '장'));
-    const busMarkerIcon = () => mapMarkerImage('jesus-bus-marker.png', 52, 52);
+    const busMarkerIcon = () => mapMarkerImage(new URL('jesus-bus-marker.png', document.baseURI).href, 52, 52);
     const showSelectedRoute = routeId => {
       const route = routePlans[routeId];
       if (!route || !window.busMap || !window.kakao) return;
@@ -151,7 +152,7 @@
       userRouteList.querySelectorAll('.route-stop-detail').forEach(item => { item.hidden = true; });
       if (detail) detail.hidden = wasOpen;
       requestAnimationFrame(() => showSelectedRoute(routeId));
-      setTimeout(() => showSelectedRoute(routeId), 450);
+      // 장소를 선택한 직후 지도가 다시 확대되지 않도록 지연 이동을 사용하지 않습니다.
     };
     window.registerSharedRoute = (id, data) => {
       const points = Array.isArray(data.stops) ? data.stops.map(stop => [Number(stop.lat), Number(stop.lng)]).filter(([lat,lng]) => Number.isFinite(lat) && Number.isFinite(lng)) : [];
@@ -167,7 +168,7 @@
       row.append(badge, text);
       const detail = document.createElement('div'); detail.className = 'route-stop-detail'; detail.hidden = true;
       const heading = document.createElement('strong'); heading.textContent = data.name + ' 정차 장소'; detail.append(heading);
-      (data.stops || []).forEach((stop, index) => { const item = document.createElement('span'); item.textContent = (index + 1) + '. ' + stop.name; detail.append(item); });
+      (data.stops || []).forEach((stop, index) => { const item = document.createElement('button'); item.type = 'button'; item.className = 'stop-focus'; item.textContent = (index + 1) + '. ' + stop.name; item.onclick = () => { const lat = Number(stop.lat), lng = Number(stop.lng); if (!window.busMap || !window.kakao || !Number.isFinite(lat) || !Number.isFinite(lng)) return; const position = new kakao.maps.LatLng(lat, lng); window.busMap.setLevel(3); window.busMap.panTo(position); }; detail.append(item); });
       userRouteList.append(row, detail);
     };
     window.addEventListener('busmapready', () => { if (selectedRouteId) showSelectedRoute(selectedRouteId); });
@@ -190,6 +191,7 @@
   <script>
     let personalLocationWatchId = null;
     let personalGpsOn = false;
+    let centerOnNextLocation = false;
     const currentLocationButton = document.getElementById('current-location');
     const gpsHelpModal = document.getElementById('gps-help-modal');
     const gpsHelpTitle = document.getElementById('gps-help-title');
@@ -225,13 +227,17 @@
     };
     const startPersonalLocation = () => {
       if (!navigator.geolocation) { openGpsHelp(); return; }
+      centerOnNextLocation = true;
       setPersonalGpsButton(true);
       personalLocationWatchId = navigator.geolocation.watchPosition(position => {
         if (!window.busMap || !window.kakao) return;
         const here = new kakao.maps.LatLng(position.coords.latitude, position.coords.longitude);
-        window.busMap.relayout();
-        window.busMap.setLevel(3);
-        window.busMap.setCenter(here);
+        if (centerOnNextLocation) {
+          window.busMap.relayout();
+          window.busMap.setLevel(3);
+          window.busMap.setCenter(here);
+          centerOnNextLocation = false;
+        }
         if (window.userLocationMarker) window.userLocationMarker.setMap(null);
         window.userLocationMarker = new kakao.maps.Marker({ position: here, map: window.busMap, image: userMarkerIcon(), title: '내 현재 위치' });
       }, error => {
@@ -360,17 +366,24 @@
     const preference = JSON.parse(localStorage.getItem('bus-user-preference') || '{}');
     const updateArrivalEstimate = () => {
       const route = savedRoutes.find(item => item.id === preferredRoute.value);
-      const stop = (route?.stops || []).find(item => item.name === preferredStop.value);
-      const vehicle = latestVehicles?.find(item => item.data.routeId === route?.id) || latestVehicles?.[0];
-      if (!route || !stop) { arrivalEstimate.textContent = '자주 이용할 노선과 탑승 장소를 선택해 주세요.'; return; }
-      if (!vehicle || typeof vehicle.data.lat !== 'number') { arrivalEstimate.textContent = stop.name + '까지 운행 차량 위치를 기다리고 있어요.'; return; }
-      const toRad = value => value * Math.PI / 180;
-      const lat1 = vehicle.data.lat, lng1 = vehicle.data.lng, lat2 = Number(stop.lat), lng2 = Number(stop.lng);
-      const a = Math.sin((toRad(lat2 - lat1)) / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin((toRad(lng2 - lng1)) / 2) ** 2;
-      const km = 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-      const minutes = Math.max(1, Math.ceil(km / 0.3));
-      arrivalEstimate.textContent = vehicle.data.routeName + ' 차량이 ' + stop.name + '까지 약 ' + minutes + '분 남았어요. (현재 위치 기준 예상)';
+      const stops = route?.stops || [];
+      const target = stops.findIndex(item => item.name === preferredStop.value);
+      if (!route || target < 0) { arrivalEstimate.textContent = '즐겨찾기에서 노선과 탑승 장소를 선택해 주세요.'; return; }
+      const now = Date.now();
+      const vehicle = latestVehicles.find(({data}) => data.routeId === route.id && Number.isFinite(data.lat) && Number.isFinite(data.lng) && data.updatedAt?.toMillis && now - data.updatedAt.toMillis() >= 0 && now - data.updatedAt.toMillis() < 120000);
+      if (!vehicle) { arrivalEstimate.textContent = '운행 차량의 최신 위치를 기다리고 있어요.'; return; }
+      const points = stops.map(s => ({lat:Number(s.lat), lng:Number(s.lng)}));
+      if (points.some(p => !Number.isFinite(p.lat) || !Number.isFinite(p.lng) || Math.abs(p.lat) > 90 || Math.abs(p.lng) > 180)) { arrivalEstimate.textContent = '정차 장소 위치를 확인해 주세요.'; return; }
+      const distance = (p, q) => { const rad = x => x * Math.PI / 180; const a = Math.sin(rad(q.lat-p.lat)/2)**2 + Math.cos(rad(p.lat))*Math.cos(rad(q.lat))*Math.sin(rad(q.lng-p.lng)/2)**2; return 12742 * Math.atan2(Math.sqrt(a), Math.sqrt(Math.max(0,1-a))); };
+      const here = {lat:vehicle.data.lat, lng:vehicle.data.lng};
+      const nearest = points.reduce((best, p, i) => distance(here,p) < distance(here,points[best]) ? i : best, 0);
+      if (distance(here,points[nearest]) > 2 || nearest > target) { arrivalEstimate.textContent = '운행 방향을 확인할 수 없어 도착시간을 계산할 수 없어요.'; return; }
+      let km = distance(here, points[nearest]);
+      for (let i = nearest; i < target; i++) km += distance(points[i], points[i+1]);
+      const minutes = Math.max(1, Math.ceil(km / 18 * 60));
+      arrivalEstimate.textContent = stops[target].name + '까지 약 ' + minutes + '분 (직선거리 기준 참고용 · 교통상황 미반영)';
     };
+    setInterval(updateArrivalEstimate, 30000);
     const renderUserPreferences = () => {
       const selectedRoute = preference.routeId || preferredRoute.value;
       preferredRoute.replaceChildren();
