@@ -74,6 +74,8 @@
     const mapMarkerImage = (src, width = 44, height = 52) => new kakao.maps.MarkerImage(src, new kakao.maps.Size(width, height), { offset: new kakao.maps.Point(width / 2, height) });
     const userMarkerIcon = () => mapMarkerImage(svgIcon('#2864dc', '#ffffff', '나'));
     const placeMarkerIcon = () => mapMarkerImage(svgIcon('#e79d32', '#ffffff', '장'));
+    const favoriteStopIcon = () => mapMarkerImage(svgIcon('#2864dc', '#ffffff', '★'), 48, 56);
+    const readPreference = () => { try { return JSON.parse(localStorage.getItem('bus-user-preference') || '{}') || {}; } catch { return {}; } };
     const busMarkerIcon = () => mapMarkerImage(new URL('jesus-bus-marker.png', document.baseURI).href, 52, 52);
     const showSelectedRoute = routeId => {
       const route = routePlans[routeId];
@@ -83,9 +85,15 @@
       selectedRouteMarkers.forEach(marker => marker.setMap(null));
       selectedRouteMarkers = [];
       const path = route.points.map(([lat, lng]) => new kakao.maps.LatLng(lat, lng));
-      selectedRouteLine = new kakao.maps.Polyline({ path, strokeWeight: 5, strokeColor: '#18a9b8', strokeOpacity: .75, strokeStyle: 'shortdash' });
+      const favorite = readPreference();
+      const isFavoriteRoute = favorite.routeId === routeId;
+      selectedRouteLine = new kakao.maps.Polyline({ path, strokeWeight: isFavoriteRoute ? 7 : 3, strokeColor: isFavoriteRoute ? '#18a9b8' : '#8a96a8', strokeOpacity: isFavoriteRoute ? .9 : .45, strokeStyle: isFavoriteRoute ? 'solid' : 'shortdash' });
       selectedRouteLine.setMap(window.busMap);
-      selectedRouteMarkers = path.map((position, index) => new kakao.maps.Marker({ position, map: window.busMap, image: placeMarkerIcon(), title: (route.stops?.[index]?.name || route.name + ' 장소') }));
+      selectedRouteMarkers = path.map((position, index) => {
+        const stop = route.stops?.[index];
+        const isFavoriteStop = isFavoriteRoute && favorite.stopName && stop?.name === favorite.stopName;
+        return new kakao.maps.Marker({ position, map: window.busMap, image: isFavoriteStop ? favoriteStopIcon() : placeMarkerIcon(), title: isFavoriteStop ? '내 탑승 장소: ' + stop.name : (stop?.name || route.name + ' 장소') });
+      });
       const bounds = new kakao.maps.LatLngBounds();
       path.forEach(point => bounds.extend(point));
       window.busMap.setBounds(bounds);
@@ -363,7 +371,7 @@
     let selectedStopOrder = [];
     let draggedStopId = null;
 
-    const preference = JSON.parse(localStorage.getItem('bus-user-preference') || '{}');
+    const preference = readPreference();
     const updateArrivalEstimate = () => {
       const route = savedRoutes.find(item => item.id === preferredRoute.value);
       const stops = route?.stops || [];
@@ -400,7 +408,7 @@
       updateArrivalEstimate();
     };
     preferredRoute.addEventListener('change', () => { preference.routeId = preferredRoute.value; preference.stopName = ''; localStorage.setItem('bus-user-preference', JSON.stringify(preference)); renderUserPreferences(); if (preferredRoute.value) window.showSelectedRoute(preferredRoute.value); });
-    preferredStop.addEventListener('change', () => { preference.stopName = preferredStop.value; localStorage.setItem('bus-user-preference', JSON.stringify(preference)); updateArrivalEstimate(); });
+    preferredStop.addEventListener('change', () => { preference.stopName = preferredStop.value; localStorage.setItem('bus-user-preference', JSON.stringify(preference)); updateArrivalEstimate(); if (preference.routeId) window.showSelectedRoute(preference.routeId); });
 
     const ownItem = item => auth.currentUser && item.createdBy === auth.currentUser.uid;
     const empty = (container, message) => { container.replaceChildren(); const p = document.createElement('p'); p.className = 'empty-list'; p.textContent = message; container.append(p); };
