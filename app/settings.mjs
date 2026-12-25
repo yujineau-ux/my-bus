@@ -1,0 +1,1 @@
+export const settings=Object.freeze({"mode":"production","approved":true,"projectId":"geumjeong-bus-control","namespace":"tripControl/v1","accessPolicy":"approved-email","origin":"https://yujineau-ux.github.io","gpsIntervalMs":30000});
