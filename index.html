@@ -959,7 +959,7 @@
     document.getElementById('trip-start-close').onclick=()=>tripStartModal.hidden=true;
     tripStartModal.onclick=e=>{if(e.target===tripStartModal)tripStartModal.hidden=true;};
     if(!window.localTripPreview){
-      const {startRuntime}=await import('./app/bootstrap.mjs?v=20261228-login');
+      const {startRuntime}=await import('./app/bootstrap.mjs?v=20261228-end');
       try{await startRuntime({sdk:{...appSdk,...authSdk,...storeSdk},app,auth,db,firebaseConfig,settings});}catch{tripStatus.textContent='브라우저 저장소와 네트워크를 확인한 뒤 다시 열어 주세요. 안전한 기기 인증을 준비하지 못했습니다.';document.getElementById('driver-notice').textContent=tripStatus.textContent;}
     }
     let authEpoch=0;
