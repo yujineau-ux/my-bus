@@ -272,7 +272,7 @@
   <script>
     // 자주 쓰는 등록 노선 목록을 맨 위에 두고, 노선 선택과 장소 관리를 분리합니다.
     document.querySelector('.driver-tools').innerHTML = `
-      <section class="driver-tool route-list-tool"><h2>등록 노선 목록</h2><p>등록된 모든 노선입니다. 내 노선은 여기에서 삭제할 수 있습니다.</p><div class="saved-list route-list" id="registered-routes"><p class="empty-list">노선을 불러오는 중입니다…</p></div></section>
+      <section class="driver-tool route-list-tool"><h2>등록 노선 목록</h2><p>등록된 모든 노선입니다. 승인된 기사는 운행이 종료된 노선을 삭제할 수 있습니다.</p><div class="saved-list route-list" id="registered-routes"><p class="empty-list">노선을 불러오는 중입니다…</p></div></section>
       <section class="driver-tool route-list-tool"><h2>노선 만들기</h2><p>노선 이름을 입력하고, 필요한 장소를 체크한 뒤 운행 순서를 정해 등록하세요.</p><form class="driver-route-form" id="driver-route-form"><input id="driver-route-name" maxlength="20" placeholder="노선 이름" required><input id="stop-search" type="search" placeholder="저장한 장소 이름으로 찾기"><div class="saved-list" id="saved-stops"><p class="empty-list">장소를 불러오는 중입니다…</p></div><p class="order-help">선택한 장소의 운행 순서</p><div class="saved-list selected-stop-order" id="selected-stop-order"><p class="empty-list">장소를 불러오는 중입니다…</p></div><button type="submit" id="route-save-button">선택한 장소로 노선 등록하기</button><button type="button" id="route-edit-cancel" hidden>수정 취소</button><small id="driver-route-notice"></small></form></section>
       <section class="driver-tool"><h2>장소 관리</h2><p>새 장소를 추가할 때만 이곳에 이름과 위도·경도를 입력하세요.</p><div class="driver-route-form"><div class="coordinate-row"><input id="stop-name-input" maxlength="30" placeholder="장소 이름"><input id="stop-lat-input" type="number" step="any" placeholder="위도"><input id="stop-lng-input" type="number" step="any" placeholder="경도"></div><button type="button" id="stop-save">새 장소 저장</button></div></section>
       <section class="driver-tool"><h2>위치 공유</h2><p>위치 공유를 누른 뒤 담당 노선을 선택하세요. 공유 중 다시 누르면 일시정지됩니다.</p><section class="trip-controls" id="trip-controls" hidden><button class="trip-start" id="trip-start" type="button" aria-pressed="false">위치 공유</button><button class="trip-stop" id="trip-stop" type="button">운행 종료</button><p class="trip-status" id="trip-status" aria-live="polite"></p></section></section>`;
@@ -386,7 +386,7 @@
   </script>
   <script type="module">
     import {settings} from './app/settings.mjs';
-    import {referencesStop,routePayload,checkedMutation,createRecord,mutationErrorMessage,routeEditCatalog} from './app/data-integrity.mjs?v=20261227';
+    import {referencesStop,routePayload,checkedMutation,createRecord,mutationErrorMessage,routeEditCatalog} from './app/data-integrity.mjs?v=20261227-route-delete';
     if(!window.localTripPreview && !['emulator','production'].includes(settings.mode)) {
       for(const id of ['saved-stops','registered-routes','user-routes','alert-list']) document.getElementById(id).textContent='운영 연결 승인 전입니다. 현재 운영 데이터에 접속하지 않습니다.';
       document.getElementById('driver-notice').textContent='운영 연결 승인 후 로그인할 수 있습니다.';
@@ -601,11 +601,11 @@
         if(!routesLoaded||routesLoadError||(collectionName==='stops'&&(!stopsLoaded||stopsLoadError))){driverRouteNotice.textContent='자료 로딩 완료 후 다시 시도해 주세요.';return;}
         if(collectionName==='stops'&&savedRoutes.some(r=>referencesStop(r,stops.find(s=>s.id===id)))){driverRouteNotice.textContent='노선에서 사용하는 장소입니다. 노선에서 먼저 변경한 뒤 삭제해 주세요.';return;}
         const expected=(collectionName==='stops'?stops:savedRoutes).find(s=>s.id===id);
-        if(!ownItem(expected||{})){driverRouteNotice.textContent='본인이 등록한 계정으로 다시 로그인해 주세요.';return;}
+        if(collectionName==='routes'?!auth.currentUser:!ownItem(expected||{})){driverRouteNotice.textContent=collectionName==='routes'?'기사 계정으로 다시 로그인해 주세요.':'본인이 등록한 계정으로 다시 로그인해 주세요.';return;}
         if (!confirm(refreshText+' 항목을 삭제할까요?')) return;
         button.disabled=true;
         try { await (window.localTripPreview?deleteDoc(doc(db,collectionName,id)):checkedMutation(storeSdk,db,collectionName,id,expected,null)); if(collectionName==='routes'&&editingRouteId===id)stopRouteEdit();driverRouteNotice.style.color='#158461';driverRouteNotice.textContent=refreshText+' 삭제를 완료했습니다.'; if (collectionName === 'routes') addDoc(collection(db, 'alerts'), { title: '셔틀 경로가 변경됐어요', message: refreshText + '이(가) 삭제되었습니다.', createdBy: auth.currentUser.uid, createdAt: serverTimestamp(), type: 'route' }).catch(() => {}); }
-        catch (error) { console.warn('항목 삭제 실패',error?.code||'unknown'); driverRouteNotice.style.color = '#c34c4c'; driverRouteNotice.textContent = mutationErrorMessage(error); } finally{button.disabled=false;}
+        catch (error) { console.warn('항목 삭제 실패',error?.code||'unknown'); driverRouteNotice.style.color = '#c34c4c'; driverRouteNotice.textContent = mutationErrorMessage(error,collectionName); } finally{button.disabled=false;}
       };
       return button;
     };
@@ -746,10 +746,11 @@
         title.textContent = item.name; detail.textContent = (item.stops || []).map(stop => stop.name).join(' → ') || '장소 정보 없음'; text.append(title, detail); row.append(text);
         if (ownItem(item)) {
           const edit = document.createElement('button'); edit.type = 'button'; edit.textContent = '수정'; edit.className = 'edit-route'; edit.onclick = () => startRouteEdit(item);
-          row.append(edit, makeDeleteButton('routes', item.id, item.name));
+          row.append(edit);
         } else {
-          const permission=document.createElement('small');permission.textContent='다른 기사 등록 · 조회 전용';text.append(permission);
+          const permission=document.createElement('small');permission.textContent='다른 기사 등록 · 수정 제한';text.append(permission);
         }
+        if(auth.currentUser)row.append(makeDeleteButton('routes', item.id, item.name));
         registeredRoutes.append(row);
       });
     };
