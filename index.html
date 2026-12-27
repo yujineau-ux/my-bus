@@ -386,7 +386,7 @@
   </script>
   <script type="module">
     import {settings} from './app/settings.mjs';
-    import {referencesStop,routePayload,checkedMutation,createRecord,mutationErrorMessage,routeEditCatalog} from './app/data-integrity.mjs';
+    import {referencesStop,routePayload,checkedMutation,createRecord,mutationErrorMessage,routeEditCatalog} from './app/data-integrity.mjs?v=20261227';
     if(!window.localTripPreview && !['emulator','production'].includes(settings.mode)) {
       for(const id of ['saved-stops','registered-routes','user-routes','alert-list']) document.getElementById(id).textContent='운영 연결 승인 전입니다. 현재 운영 데이터에 접속하지 않습니다.';
       document.getElementById('driver-notice').textContent='운영 연결 승인 후 로그인할 수 있습니다.';
@@ -892,7 +892,7 @@
     document.getElementById('trip-start-close').onclick=()=>tripStartModal.hidden=true;
     tripStartModal.onclick=e=>{if(e.target===tripStartModal)tripStartModal.hidden=true;};
     if(!window.localTripPreview){
-      const {startRuntime}=await import('./app/bootstrap.mjs');
+      const {startRuntime}=await import('./app/bootstrap.mjs?v=20261227');
       try{await startRuntime({sdk:{...appSdk,...authSdk,...storeSdk},app,auth,db,firebaseConfig,settings});}catch{tripStatus.textContent='브라우저 저장소와 네트워크를 확인한 뒤 다시 열어 주세요. 안전한 기기 인증을 준비하지 못했습니다.';document.getElementById('driver-notice').textContent=tripStatus.textContent;}
     }
     let authEpoch=0;

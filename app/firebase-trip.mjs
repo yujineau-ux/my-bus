@@ -1,5 +1,5 @@
 // Browser SDK adapter. No Admin SDK, privileged fixture writes, credentials or server needed.
-import {validPoint} from './data-integrity.mjs';
+import {validPoint} from './data-integrity.mjs?v=20261227';
 export function createFirebaseTrip({sdk:f,auth,deviceAuth,db,deviceDb,namespace='tripControl/v1',now=Date.now}){
   const path=namespace.split('/'),ref=(store,c,id)=>f.doc(store,...path,c,id),ms=t=>t?.toMillis?.()||0;
   const error=code=>Object.assign(Error(code),{code});

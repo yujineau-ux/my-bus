@@ -1,6 +1,6 @@
 // Local virtual trip UI. This module is served only by preview.mjs, never by the operational page.
 import {TripController} from './trip-controller.mjs';
-import {GpsSource} from './gps-source.mjs';
+import {GpsSource} from './gps-source.mjs?v=20261227';
 const adapter=window.busTripTransport;
 if(!adapter)throw Error('Trip transport required');
 const virtual=adapter.virtual===true;
