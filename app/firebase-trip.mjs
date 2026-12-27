@@ -5,6 +5,7 @@ export function createFirebaseTrip({sdk:f,auth,deviceAuth,db,deviceDb,namespace=
   const error=code=>Object.assign(Error(code),{code});
   async function bounded(promise){let timer;try{return await Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(error('deadline-exceeded')),5000);})]);}finally{clearTimeout(timer);}}
   let session=null,vehicle=null,details=null,account=null,device=null,loaded=false,readError='',uid='',connected=false;
+  let publicView=false;
   let stopPrivate=[],stopViewer=null,selection='',grantUntil=0,epoch=0,connecting=null;
   const listeners=new Set();
   function state(){
@@ -28,8 +29,8 @@ export function createFirebaseTrip({sdk:f,auth,deviceAuth,db,deviceDb,namespace=
     return user;
   }
   async function access(){
-    const user=await identity();if(account?.enabled)return 'driver';
-    const m=await f.getDocFromServer(ref(db,'members',user.uid));if(m.exists()&&m.data().enabled===true)return 'viewer';throw error('membership-required');
+    if(!auth.currentUser)return 'viewer';
+    await identity();return account?.enabled?'driver':'viewer';
   }
   async function prepareDevice(user,run){
     await deviceAuth.authStateReady();
@@ -53,7 +54,9 @@ export function createFirebaseTrip({sdk:f,auth,deviceAuth,db,deviceDb,namespace=
   }
   function connect(){if(connecting)return connecting;connecting=connectOnce().finally(()=>{connecting=null;});return connecting;}
   async function connectOnce(){
-    clear();const run=epoch,user=await identity();if(run!==epoch)throw error('aborted');uid=user.uid;
+    clear();const run=epoch;
+    if(publicView||!auth.currentUser){loaded=true;connected=true;selectRoute(selection,true);return {key:'public-viewer',label:'이용자'};}
+    const user=await identity();if(run!==epoch)throw error('aborted');uid=user.uid;
     if(!account?.enabled){await access();loaded=true;connected=true;selectRoute(selection,true);return {key:'approved-viewer',label:'승인된 이용자'};}
     const prepared=await prepareDevice(user,run),deviceUid=prepared.deviceUid;device=prepared.value;
     if(run!==epoch)throw error('aborted');let sessionStop=null,detailStop=null;
@@ -124,7 +127,7 @@ export function createFirebaseTrip({sdk:f,auth,deviceAuth,db,deviceDb,namespace=
     try{if(auth.currentUser&&deviceAuth.currentUser)await bounded(f.deleteDoc(ref(db,'grants',deviceAuth.currentUser.uid)));}catch(e){failure=e;}
     clear();const results=await Promise.allSettled([bounded(f.signOut(auth)),bounded(f.signOut(deviceAuth))]);if(results.some(r=>r.status==='rejected'))failure=error('logout-unconfirmed');if(failure)throw failure;
   }
-  return {virtual:false,access,logout,selectRoute,state,setVisible(visible){if(!connected||account?.enabled)return;if(!visible){stopViewer?.();stopViewer=null;vehicle=null;loaded=false;emit();}else{loaded=true;selectRoute(selection,true);}},canCapture:()=>Boolean(auth.currentUser?.uid===uid&&device?.enabled&&session?.status==='active'&&session?.ownerUid===deviceAuth.currentUser?.uid),subscribe(fn,onError){listeners.add(fn);fn(state());return()=>listeners.delete(fn);},
+  return {virtual:false,access,logout,selectRoute,state,setPublicView(value){publicView=value;},setVisible(visible){if(!connected||account?.enabled)return;if(!visible){stopViewer?.();stopViewer=null;vehicle=null;loaded=false;emit();}else{loaded=true;selectRoute(selection,true);}},canCapture:()=>Boolean(auth.currentUser?.uid===uid&&device?.enabled&&session?.status==='active'&&session?.ownerUid===deviceAuth.currentUser?.uid),subscribe(fn,onError){listeners.add(fn);fn(state());return()=>listeners.delete(fn);},
     async request(action,p={}){if(action==='connect')return connect();if(action==='state')return state();if(action==='action')return act(p.action,p);throw error('invalid-argument');},
     close(){clear();listeners.clear();},tick:emit,get accountUid(){return uid;},get grantUntil(){return grantUntil;}};
 }

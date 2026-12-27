@@ -78,6 +78,15 @@
       .driver-console-head>*,.route-head>*{max-width:100%}
     }
     .live-map{isolation:isolate}
+
+    #trip-start,#trip-stop{min-height:48px;min-width:0;font-size:14px;line-height:20px;padding:12px;border-radius:10px;white-space:nowrap}
+    #trip-start[aria-pressed="true"],#current-location[aria-pressed="true"]{box-shadow:inset 0 0 0 2px #10233f;background:#e5f8f1;color:#126748}
+    #current-location{min-width:112px;min-height:40px;white-space:nowrap}
+    #trip-start-modal .driver-card{border:1px solid var(--line);border-radius:16px}
+    #trip-start-modal select{min-height:48px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font-size:14px}
+    #trip-start-modal .driver-submit{min-height:48px;border-radius:10px;background:#158461;margin-top:18px}
+    #driver-route-notice{display:block;min-height:20px;font-size:13px;line-height:1.6}
+    button:disabled{cursor:not-allowed;opacity:.6}
   </style>
 </head>
 <body>
@@ -88,7 +97,7 @@
       <section class="content"><div class="panel" id="map"><div class="panel-head"><div><div class="panel-title">운행 지도</div><div class="sub" id="route-display">부산광역시 금정구 · 카카오맵</div></div></div><div class="map live-map" aria-label="부산광역시 금정구 차량 위치 지도"><div id="kakao-map" class="kakao-map"></div></div></div>
       <div class="panel" id="fleet"><div class="panel-head"><div><div class="panel-title">내 탑승 정보</div><div class="sub" id="arrival-estimate" aria-live="polite"></div></div><button class="preference-open" id="preference-open" type="button">즐겨찾기 설정</button></div><div class="user-preferences" id="user-preferences" hidden><label>자주 이용하는 노선<select id="preferred-route"><option value="">노선을 선택하세요</option></select></label><label>내 탑승 장소<select id="preferred-stop" disabled><option value="">장소를 선택하세요</option></select></label></div><div class="panel-head"><div><div class="panel-title">노선</div></div></div><div class="fleet" id="user-routes"><p class="empty-list">등록된 노선이 없습니다.</p></div></div></section>
     </main>
-  </div><section class="route-screen" id="route-screen" hidden><header class="route-head"><div><p class="eyebrow">BUS ROUTE</p><h1>노선 관리</h1><p>기사가 등록한 노선만 이곳에 표시됩니다.</p></div><button class="route-back" id="route-back" type="button">지도 돌아가기</button></header><div class="route-cards" id="route-cards"><p class="empty-list" id="route-empty">등록된 노선이 없습니다.</p></div></section><section class="alert-screen" id="alert-screen" hidden><div class="alert-inner"><header class="route-head"><div><p class="eyebrow">NOTIFICATION CENTER</p><h1>알림 센터</h1><p>셔틀 신청과 노선 변경 소식을 확인하세요.</p></div><div class="alert-actions"><button class="notification-toggle" id="notification-toggle" type="button">기기 알림 켜기</button><button class="alert-back" id="alert-back" type="button">지도 돌아가기</button></div></header><article class="notice-card"><strong>중요 공지 · 브니엘고등학교 - 통합버스</strong><p>브니엘여자고등학교 통합버스 공지와 셔틀 신청 일정을 확인하세요.</p><a class="notice-link" href="https://peniel.unibus.kr/#!/notice" target="_blank" rel="noopener">통합버스 공지 확인하기</a></article><section class="alert-list" id="alert-list"><p class="empty-list">새로운 알림이 없습니다.</p></section></div></section><div class="toast-stack" id="toast-stack" aria-live="polite"></div><section class="driver-console" id="driver-console" hidden><div class="driver-console-inner"><header class="driver-console-head"><div><div class="eyebrow" style="display:flex;align-items:center;gap:8px;color:#111;font-weight:800"><img src="pniel-logo.jpeg" alt="브니엘여자고등학교 로고" style="width:38px;height:38px;border-radius:50%;object-fit:cover">브니엘여자고등학교</div><h1>기사 운행 관리</h1></div></header><div class="driver-tools"></div></div></section><div class="driver-modal" id="driver-modal" hidden><section class="driver-card" role="dialog" aria-modal="true" aria-labelledby="driver-title"><button class="driver-close" id="driver-close" type="button" aria-label="닫기">×</button><h2 id="driver-title">기사 로그인</h2><p>기사 계정으로 로그인하면 운행 관리 화면으로 이동합니다.</p><form class="driver-form" id="driver-form"><label>이메일<input id="driver-email" type="email" autocomplete="email" placeholder="driver@example.com" required></label><label>비밀번호<input id="driver-password" type="password" autocomplete="current-password" placeholder="비밀번호" required></label><button class="driver-submit" id="driver-submit" type="submit">로그인</button><p class="driver-notice" id="driver-notice" aria-live="polite"></p></form></section></div><div class="gps-help-modal" id="gps-help-modal" hidden><section class="gps-help-card" role="dialog" aria-modal="true" aria-labelledby="gps-help-title"><button class="gps-help-close" id="gps-help-close" type="button" aria-label="닫기">×</button><h2 id="gps-help-title">GPS 연결이 필요해요</h2><p id="gps-help-message">위치 권한을 허용하면 현재 위치를 지도에 표시할 수 있습니다.</p><div class="gps-help-guide"><strong>연결하는 방법</strong><ol><li>위치 권한 창이 뜨면 <b>허용</b>을 선택하세요.</li><li>권한 창이 다시 안 뜨면 주소창 왼쪽의 자물쇠 또는 사이트 설정에서 <b>위치: 허용</b>으로 바꾸세요.</li><li>휴대폰은 설정에서 <b>위치 서비스</b>를 켜고, Safari 또는 사용 중인 브라우저의 위치 권한을 <b>허용</b>으로 바꾸세요.</li><li>아래 버튼을 눌러 다시 연결해 보세요.</li></ol></div><p class="gps-help-tip">현재 위치는 지도에 표시할 때만 사용되며, 이 기능으로 저장되지 않습니다.</p><button class="gps-help-retry" id="gps-help-retry" type="button">GPS 다시 연결하기</button></section></div>
+  </div><section class="route-screen" id="route-screen" hidden><header class="route-head"><div><p class="eyebrow">BUS ROUTE</p><h1>노선 관리</h1><p>기사가 등록한 노선만 이곳에 표시됩니다.</p></div><button class="route-back" id="route-back" type="button">지도 돌아가기</button></header><div class="route-cards" id="route-cards"><p class="empty-list" id="route-empty">등록된 노선이 없습니다.</p></div></section><section class="alert-screen" id="alert-screen" hidden><div class="alert-inner"><header class="route-head"><div><p class="eyebrow">NOTIFICATION CENTER</p><h1>알림 센터</h1><p>셔틀 신청과 노선 변경 소식을 확인하세요.</p></div><div class="alert-actions"><button class="alert-back" id="alert-back" type="button">지도 돌아가기</button></div></header><article class="notice-card"><strong>중요 공지 · 브니엘여자고등학교 - 통합버스</strong><p>브니엘여자고등학교 통합버스 공지와 셔틀 신청 일정을 확인하세요.</p><a class="notice-link" href="https://peniel.unibus.kr/#!/notice" target="_blank" rel="noopener">통합버스 신청하러 가기</a></article><section class="alert-list" id="alert-list"><p class="empty-list">새로운 알림이 없습니다.</p></section></div></section><div class="toast-stack" id="toast-stack" aria-live="polite"></div><section class="driver-console" id="driver-console" hidden><div class="driver-console-inner"><header class="driver-console-head"><div><div class="eyebrow" style="display:flex;align-items:center;gap:8px;color:#111;font-weight:800"><img src="pniel-logo.jpeg" alt="브니엘여자고등학교 로고" style="width:38px;height:38px;border-radius:50%;object-fit:cover">브니엘여자고등학교</div><h1>기사 운행 관리</h1></div></header><div class="driver-tools"></div></div></section><div class="driver-modal" id="driver-modal" hidden><section class="driver-card" role="dialog" aria-modal="true" aria-labelledby="driver-title"><button class="driver-close" id="driver-close" type="button" aria-label="닫기">×</button><h2 id="driver-title">기사 로그인</h2><p>기사 계정으로 로그인하면 운행 관리 화면으로 이동합니다.</p><form class="driver-form" id="driver-form"><label>이메일<input id="driver-email" type="email" autocomplete="email" placeholder="driver@example.com" required></label><label>비밀번호<input id="driver-password" type="password" autocomplete="current-password" placeholder="비밀번호" required></label><button class="driver-submit" id="driver-submit" type="submit">로그인</button><p class="driver-notice" id="driver-notice" aria-live="polite"></p></form></section></div><div class="gps-help-modal" id="gps-help-modal" hidden><section class="gps-help-card" role="dialog" aria-modal="true" aria-labelledby="gps-help-title"><button class="gps-help-close" id="gps-help-close" type="button" aria-label="닫기">×</button><h2 id="gps-help-title">GPS 연결이 필요해요</h2><p id="gps-help-message">위치 권한을 허용하면 현재 위치를 지도에 표시할 수 있습니다.</p><div class="gps-help-guide"><strong>연결하는 방법</strong><ol><li>위치 권한 창이 뜨면 <b>허용</b>을 선택하세요.</li><li>권한 창이 다시 안 뜨면 주소창 왼쪽의 자물쇠 또는 사이트 설정에서 <b>위치: 허용</b>으로 바꾸세요.</li><li>휴대폰은 설정에서 <b>위치 서비스</b>를 켜고, Safari 또는 사용 중인 브라우저의 위치 권한을 <b>허용</b>으로 바꾸세요.</li><li>아래 버튼을 눌러 다시 연결해 보세요.</li></ol></div><p class="gps-help-tip">현재 위치는 지도에 표시할 때만 사용되며, 이 기능으로 저장되지 않습니다.</p><button class="gps-help-retry" id="gps-help-retry" type="button">GPS 다시 연결하기</button></section></div>
   <script>const c=document.getElementById('clock');function tick(){c.textContent=new Intl.DateTimeFormat('ko-KR',{dateStyle:'medium',timeStyle:'medium'}).format(new Date())}tick();setInterval(tick,1000);const mapRoot=document.getElementById('kakao-map');mapRoot.style.minHeight='430px';let mapStarted=false;function showBackupMap(){if(mapStarted)return;mapRoot.innerHTML='<iframe title="금정구 지도" src="https://www.openstreetmap.org/export/embed.html?bbox=129.055%2C35.218%2C129.132%2C35.275&amp;layer=mapnik&amp;marker=35.2426%2C129.0926" style="width:100%;height:100%;border:0" loading="eager"></iframe>'}function initKakaoMap(){if(mapStarted)return;try{const center=new kakao.maps.LatLng(35.2426,129.0926);const map=new kakao.maps.Map(mapRoot,{center,level:5});mapStarted=true;window.busMap=map;map.setZoomable(true);map.addControl(new kakao.maps.ZoomControl(),kakao.maps.ControlPosition.RIGHT);window.dispatchEvent(new Event('busmapready'));const repairMap=()=>{if(window.busMap){const current=window.busMap.getCenter();window.busMap.relayout();if(current)window.busMap.setCenter(current)}};window.addEventListener('resize',repairMap);if(window.ResizeObserver)new ResizeObserver(()=>requestAnimationFrame(repairMap)).observe(mapRoot);requestAnimationFrame(repairMap);setTimeout(repairMap,250)}catch(error){showBackupMap()}}let attempts=0;const sdkWait=setInterval(()=>{if(window.kakao&&kakao.maps){clearInterval(sdkWait);try{kakao.maps.load(initKakaoMap)}catch(error){showBackupMap()}}else if(++attempts>=15){clearInterval(sdkWait);showBackupMap()}},200);const modal=document.getElementById('driver-modal');document.getElementById('driver-close').onclick=()=>modal.hidden=true;modal.onclick=e=>{if(e.target===modal)modal.hidden=true};</script>
   <script>
     const roleScreen = document.getElementById('role-screen');
@@ -161,7 +170,7 @@
         const stop=main.stops.find(s=>s.name===favorite.stopName);
         if(stop)favoritePlaceMarker=new kakao.maps.Marker({map:window.busMap,position:new kakao.maps.LatLng(Number(stop.lat),Number(stop.lng)),image:favoriteStopIcon(),zIndex:10,title:'내 탑승 장소: '+stop.name});
       }
-      selectedRouteLine = new kakao.maps.Polyline({ path, strokeWeight: isFavoriteRoute ? 7 : 3, strokeColor: isFavoriteRoute ? '#18a9b8' : '#8a96a8', strokeOpacity: isFavoriteRoute ? .9 : .45, strokeStyle: isFavoriteRoute ? 'solid' : 'shortdash' });
+      selectedRouteLine = new kakao.maps.Polyline({ path, strokeWeight: isFavoriteRoute ? 7 : 3, strokeColor: isFavoriteRoute ? '#18a9b8' : '#8a96a8', strokeOpacity: isFavoriteRoute ? .9 : .45, strokeStyle: 'solid' });
       selectedRouteLine.setMap(window.busMap);
       selectedRouteMarkers = path.map((position, index) => {
         const stop = route.stops?.[index];
@@ -194,7 +203,6 @@
       dashboardAlertPanel.hidden = true;
       document.getElementById('page-title').textContent = '실시간 차량 위치';
       document.getElementById('current-location').hidden = false;
-      document.getElementById('notification-toggle').hidden = true;
       document.querySelector('a[href="#map"]').classList.add('active');
       document.querySelector('a[href="#alerts"]').classList.remove('active');
       requestAnimationFrame(() => {
@@ -212,8 +220,8 @@
       driverConsole.hidden = false;
     };
     window.openDriverConsole = openDriverConsole;
-    document.getElementById('role-user').onclick = openDashboard;
-    document.getElementById('role-driver').onclick = () => {
+    document.getElementById('role-user').onclick=()=>{window.loginRole='viewer';openDashboard();};
+    document.getElementById('role-driver').onclick = () => {window.loginRole='driver';
       driverModal.hidden = false;
     };
     document.querySelector('a[href="#map"]').onclick = event => { event.preventDefault(); openDashboard(); };
@@ -222,8 +230,6 @@
       dashboardContent.hidden = true; dashboardAlertPanel.hidden = false;
       document.getElementById('page-title').textContent = '알림 센터';
       document.getElementById('current-location').hidden = true;
-      document.querySelector('.top-actions').append(document.getElementById('notification-toggle'));
-      document.getElementById('notification-toggle').hidden = false;
       document.querySelector('a[href="#map"]').classList.remove('active');
       document.querySelector('a[href="#alerts"]').classList.add('active');
     };
@@ -269,8 +275,8 @@
       <section class="driver-tool route-list-tool"><h2>등록 노선 목록</h2><p>등록된 모든 노선입니다. 내 노선은 여기에서 삭제할 수 있습니다.</p><div class="saved-list route-list" id="registered-routes"><p class="empty-list">노선을 불러오는 중입니다…</p></div></section>
       <section class="driver-tool route-list-tool"><h2>노선 만들기</h2><p>노선 이름을 입력하고, 필요한 장소를 체크한 뒤 운행 순서를 정해 등록하세요.</p><form class="driver-route-form" id="driver-route-form"><input id="driver-route-name" maxlength="20" placeholder="노선 이름" required><input id="stop-search" type="search" placeholder="저장한 장소 이름으로 찾기"><div class="saved-list" id="saved-stops"><p class="empty-list">장소를 불러오는 중입니다…</p></div><p class="order-help">선택한 장소의 운행 순서</p><div class="saved-list selected-stop-order" id="selected-stop-order"><p class="empty-list">장소를 불러오는 중입니다…</p></div><button type="submit" id="route-save-button">선택한 장소로 노선 등록하기</button><button type="button" id="route-edit-cancel" hidden>수정 취소</button><small id="driver-route-notice"></small></form></section>
       <section class="driver-tool"><h2>장소 관리</h2><p>새 장소를 추가할 때만 이곳에 이름과 위도·경도를 입력하세요.</p><div class="driver-route-form"><div class="coordinate-row"><input id="stop-name-input" maxlength="30" placeholder="장소 이름"><input id="stop-lat-input" type="number" step="any" placeholder="위도"><input id="stop-lng-input" type="number" step="any" placeholder="경도"></div><button type="button" id="stop-save">새 장소 저장</button></div></section>
-      <section class="driver-tool"><h2>위치 공유</h2><p>운행 시작을 누른 뒤 담당 노선을 선택해 GPS 공유를 시작하세요.</p><section class="trip-controls" id="trip-controls" hidden><button class="trip-start" id="trip-start" type="button">운행 시작</button><button class="trip-stop" id="trip-stop" type="button">운행 종료</button><p class="trip-status" id="trip-status" aria-live="polite"></p></section></section>`;
-    document.body.insertAdjacentHTML('beforeend', '<div class="driver-modal" id="trip-start-modal" hidden><section class="driver-card" role="dialog" aria-modal="true" aria-labelledby="trip-start-title"><button class="driver-close" id="trip-start-close" type="button" aria-label="닫기">×</button><h2 id="trip-start-title">운행 시작</h2><p>담당 노선을 선택한 뒤 GPS 연결을 시작하세요.</p><label class="form-help" for="trip-route-select">담당 노선<select id="trip-route-select"><option value="">등록한 노선을 선택하세요</option></select></label><button class="driver-submit" id="trip-start-confirm" type="button">GPS 연결 시작</button></section></div>');
+      <section class="driver-tool"><h2>위치 공유</h2><p>위치 공유를 누른 뒤 담당 노선을 선택하세요. 공유 중 다시 누르면 일시정지됩니다.</p><section class="trip-controls" id="trip-controls" hidden><button class="trip-start" id="trip-start" type="button" aria-pressed="false">위치 공유</button><button class="trip-stop" id="trip-stop" type="button">운행 종료</button><p class="trip-status" id="trip-status" aria-live="polite"></p></section></section>`;
+    document.body.insertAdjacentHTML('beforeend', '<div class="driver-modal" id="trip-start-modal" hidden><section class="driver-card" role="dialog" aria-modal="true" aria-labelledby="trip-start-title"><button class="driver-close" id="trip-start-close" type="button" aria-label="닫기">×</button><h2 id="trip-start-title">위치 공유</h2><p>선택한 노선의 버스 위치가 이용자 지도에 공개됩니다. 공유할 노선을 선택하세요.</p><label class="form-help" for="trip-route-select">담당 노선<select id="trip-route-select"><option value="">등록한 노선을 선택하세요</option></select></label><button class="driver-submit" id="trip-start-confirm" type="button">GPS 연결 시작</button></section></div>');
     document.body.insertAdjacentHTML('beforeend', '<div class="trip-end-modal" id="trip-end-modal" hidden><section class="trip-end-card" role="dialog" aria-modal="true" aria-labelledby="trip-end-title"><button class="trip-end-close" id="trip-end-close" type="button" aria-label="닫기">×</button><h2 id="trip-end-title">운행을 종료하시겠습니까?</h2><p>운행을 종료하면 실시간 GPS 공유가 중단됩니다. 잠시 운행을 멈추려면 운행 일시정지 기능을 이용해 주세요.</p><div class="trip-end-actions"><button class="trip-end-cancel" id="trip-end-cancel" type="button">취소</button><button class="trip-end-confirm" id="trip-end-confirm" type="button">운행 종료</button></div><p class="trip-end-error" id="trip-end-error" aria-live="polite"></p></section></div>');
     // Shared modal behavior: preserve the layout, trap focus and block background input.
     const overlays = [...document.querySelectorAll('.driver-modal,.user-modal,.gps-help-modal,.trip-end-modal')];
@@ -315,19 +321,28 @@
     let personalLocationWatchId = null;
     let personalGpsOn = false;
     let centerOnNextLocation = false;
+    let personalPosition=null;
+    const drawPersonalPosition=()=>{
+      if(!personalPosition||!personalGpsOn||!window.busMap||!window.kakao)return;
+      const here=new kakao.maps.LatLng(personalPosition.lat,personalPosition.lng);
+      if(centerOnNextLocation){window.busMap.relayout();window.busMap.setLevel(3);window.busMap.setCenter(here);centerOnNextLocation=false;}
+      if(window.userLocationMarker)window.userLocationMarker.setMap(null);
+      window.userLocationMarker=new kakao.maps.Marker({position:here,map:window.busMap,image:userMarkerIcon(),title:'내 현재 위치'});
+    };
+    window.addEventListener('busmapready',drawPersonalPosition);
     const currentLocationButton = document.getElementById('current-location');
     const gpsHelpModal = document.getElementById('gps-help-modal');
     const gpsHelpTitle = document.getElementById('gps-help-title');
     const gpsHelpMessage = document.getElementById('gps-help-message');
     const setPersonalGpsButton = active => {
       personalGpsOn = active;
-      currentLocationButton.textContent = active ? '● GPS 끄기' : '⌖ 현재 위치';
+      currentLocationButton.textContent = '⌖ 현재 위치';
       currentLocationButton.setAttribute('aria-pressed', String(active));
       currentLocationButton.title = active ? 'GPS 위치 추적을 중지합니다' : '내 GPS 위치 추적을 시작합니다';
     };
     const stopPersonalLocation = () => {
       if (personalLocationWatchId !== null) navigator.geolocation.clearWatch(personalLocationWatchId);
-      personalLocationWatchId = null;
+      personalLocationWatchId = null;personalPosition=null;
       if (window.userLocationMarker) { window.userLocationMarker.setMap(null); window.userLocationMarker = null; }
       setPersonalGpsButton(false);
     };
@@ -349,22 +364,15 @@
       gpsHelpModal.hidden = false;
     };
     const startPersonalLocation = () => {
-      if (!navigator.geolocation) { openGpsHelp(); return; }
+      if (!navigator.geolocation || !window.isSecureContext) { openGpsHelp(); return; }
+      stopPersonalLocation();
       centerOnNextLocation = true;
       setPersonalGpsButton(true);
       personalLocationWatchId = navigator.geolocation.watchPosition(position => {
-        if (!window.busMap || !window.kakao) return;
-        const here = new kakao.maps.LatLng(position.coords.latitude, position.coords.longitude);
-        if (centerOnNextLocation) {
-          window.busMap.relayout();
-          window.busMap.setLevel(3);
-          window.busMap.setCenter(here);
-          centerOnNextLocation = false;
-        }
-        if (window.userLocationMarker) window.userLocationMarker.setMap(null);
-        window.userLocationMarker = new kakao.maps.Marker({ position: here, map: window.busMap, image: userMarkerIcon(), title: '내 현재 위치' });
+        personalPosition={lat:position.coords.latitude,lng:position.coords.longitude};
+        drawPersonalPosition();
       }, error => {
-        stopPersonalLocation();
+        if(error.code===1)stopPersonalLocation();
         openGpsHelp(error);
       }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 20000 });
     };
@@ -378,7 +386,7 @@
   </script>
   <script type="module">
     import {settings} from './app/settings.mjs';
-    import {referencesStop,routePayload,checkedMutation,createRecord} from './app/data-integrity.mjs';
+    import {referencesStop,routePayload,checkedMutation,createRecord,mutationErrorMessage,routeEditCatalog} from './app/data-integrity.mjs';
     if(!window.localTripPreview && !['emulator','production'].includes(settings.mode)) {
       for(const id of ['saved-stops','registered-routes','user-routes','alert-list']) document.getElementById(id).textContent='운영 연결 승인 전입니다. 현재 운영 데이터에 접속하지 않습니다.';
       document.getElementById('driver-notice').textContent='운영 연결 승인 후 로그인할 수 있습니다.';
@@ -413,7 +421,6 @@
     }
     const alertList = document.getElementById('alert-list');
     const toastStack = document.getElementById('toast-stack');
-    const alertToggle = document.getElementById('notification-toggle');
     let knownAlertIds = new Set();
     const showToast = message => {
       const toast = document.createElement('div'); toast.className = 'toast'; toast.textContent = message; toastStack.prepend(toast);
@@ -422,8 +429,6 @@
     };
     const sendDeviceAlert = alert => {
       showToast(alert.title + ' · ' + alert.message);
-      if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
-      if ('Notification' in window && Notification.permission === 'granted') new Notification(alert.title, { body: alert.message });
     };
     const renderAlerts = alerts => {
       alertList.replaceChildren();
@@ -438,13 +443,6 @@
         card.append(date); alertList.append(card);
       });
     };
-    if ('Notification' in window) { alertToggle.textContent = Notification.permission === 'granted' ? '기기 알림 켜짐' : '기기 알림 켜기'; }
-    alertToggle.addEventListener('click', async () => {
-      if (!('Notification' in window)) { showToast('이 브라우저는 기기 알림을 지원하지 않습니다.'); return; }
-      const permission = await Notification.requestPermission();
-      alertToggle.textContent = permission === 'granted' ? '기기 알림 켜짐' : '기기 알림 권한 필요';
-      if (permission === 'granted') showToast('기기 알림을 켰습니다.');
-    });
     let alertsSubscription=null;
     const subscribeAlerts=()=>{alertsSubscription?.();alertsSubscription=onSnapshot(window.localTripPreview?collection(db,'alerts'):storeSdk.query(collection(db,'alerts'),storeSdk.orderBy('createdAt','desc'),storeSdk.limit(50)), snapshot => {
       const alerts = snapshot.docs.map(item => ({id:item.id,...item.data()}));
@@ -465,11 +463,12 @@
       try {
         await window.busBeforeLogin?.(document.getElementById('driver-email').value);
         await signInWithEmailAndPassword(auth, document.getElementById('driver-email').value, document.getElementById('driver-password').value);
-        if(!window.localTripPreview&&window.loginRole!=='viewer'&&await window.busTripTransport.access()!=='driver')throw Object.assign(Error('기사 승인 필요'),{code:'driver-required'});
+        if(!window.localTripPreview&&await window.busTripTransport.access()!=='driver')throw Object.assign(Error('기사 승인 필요'),{code:'driver-required'});
         notice.style.color = '#158461';
         notice.textContent = '로그인되었습니다. 운행 관리 화면으로 이동합니다.';
         document.getElementById('trip-controls').hidden = false;
-        if(window.loginRole==='viewer')openDashboard();else window.openDriverConsole();
+        if(!window.localTripPreview)window.dispatchEvent(new Event('bus-auth-changed'));
+        window.openDriverConsole();
       } catch (error) {
         notice.style.color = '#c34c4c';
         notice.textContent = error.code==='driver-required'?'로그인은 되었지만 학교의 기사 승인이 필요합니다.':error.code === 'auth/invalid-credential' ? '이메일 또는 비밀번호를 다시 확인해 주세요.' : '로그인할 수 없습니다. 잠시 후 다시 시도해 주세요.';
@@ -508,7 +507,8 @@
     let routesLoadError = false;
     let routesConfirmed = false;
     let editingStopId = null,editingStopBase=null;
-    let editingRouteId = null,editingRouteBase=null;
+    let editingRouteId = null,editingRouteBase=null,editingRouteCatalog=null;
+    const availableStops=()=>editingRouteCatalog?[...editingRouteCatalog,...stops.filter(s=>!editingRouteCatalog.some(c=>c.id===s.id))]:stops;
     let selectedStopOrder = [];
 
     const preference = readPreference();
@@ -598,22 +598,24 @@
       button.type = 'button'; button.textContent = '삭제';
       button.onclick = async event => {
         event.preventDefault();
-        if(!routesLoaded||routesLoadError||!stopsLoaded||stopsLoadError){driverRouteNotice.textContent='자료 로딩 완료 후 다시 시도해 주세요.';return;}
+        if(!routesLoaded||routesLoadError||(collectionName==='stops'&&(!stopsLoaded||stopsLoadError))){driverRouteNotice.textContent='자료 로딩 완료 후 다시 시도해 주세요.';return;}
         if(collectionName==='stops'&&savedRoutes.some(r=>referencesStop(r,stops.find(s=>s.id===id)))){driverRouteNotice.textContent='노선에서 사용하는 장소입니다. 노선에서 먼저 변경한 뒤 삭제해 주세요.';return;}
-        if (!confirm('이 항목을 삭제할까요?')) return;
+        const expected=(collectionName==='stops'?stops:savedRoutes).find(s=>s.id===id);
+        if(!ownItem(expected||{})){driverRouteNotice.textContent='본인이 등록한 계정으로 다시 로그인해 주세요.';return;}
+        if (!confirm(refreshText+' 항목을 삭제할까요?')) return;
         button.disabled=true;
-        try { await (window.localTripPreview?deleteDoc(doc(db,collectionName,id)):checkedMutation(storeSdk,db,collectionName,id,(collectionName==='stops'?stops:savedRoutes).find(s=>s.id===id),null)); if (collectionName === 'routes') addDoc(collection(db, 'alerts'), { title: '셔틀 경로가 변경됐어요', message: refreshText + '이(가) 삭제되었습니다.', createdBy: auth.currentUser.uid, createdAt: serverTimestamp(), type: 'route' }).catch(() => {}); }
-        catch { driverRouteNotice.style.color = '#c34c4c'; driverRouteNotice.textContent = refreshText + '을(를) 삭제하지 못했습니다. 다른 기기의 변경 및 운행 상태를 확인해 주세요.'; } finally{button.disabled=false;}
+        try { await (window.localTripPreview?deleteDoc(doc(db,collectionName,id)):checkedMutation(storeSdk,db,collectionName,id,expected,null)); if(collectionName==='routes'&&editingRouteId===id)stopRouteEdit();driverRouteNotice.style.color='#158461';driverRouteNotice.textContent=refreshText+' 삭제를 완료했습니다.'; if (collectionName === 'routes') addDoc(collection(db, 'alerts'), { title: '셔틀 경로가 변경됐어요', message: refreshText + '이(가) 삭제되었습니다.', createdBy: auth.currentUser.uid, createdAt: serverTimestamp(), type: 'route' }).catch(() => {}); }
+        catch (error) { console.warn('항목 삭제 실패',error?.code||'unknown'); driverRouteNotice.style.color = '#c34c4c'; driverRouteNotice.textContent = mutationErrorMessage(error); } finally{button.disabled=false;}
       };
       return button;
     };
     const renderStops = () => {
       if (!stopsLoaded) return empty(savedStops, '장소를 불러오는 중입니다…');
       if (stopsLoadError) return empty(savedStops, '장소를 불러오지 못했습니다. 인터넷 연결과 권한을 확인해 주세요.');
-      if (!stops.length) return empty(savedStops, '저장된 위치가 없습니다.');
+      if (!availableStops().length) return empty(savedStops, '저장된 위치가 없습니다.');
       savedStops.replaceChildren();
       const search = stopSearch.value.trim().toLowerCase();
-      const shown = stops.filter(item => String(item.name || '').toLowerCase().includes(search));
+      const shown = availableStops().filter(item => String(item.name || '').toLowerCase().includes(search));
       if (!shown.length) return empty(savedStops, '찾는 장소가 없습니다.');
       shown.forEach(item => {
         const row = document.createElement('label'); row.className = 'saved-row';
@@ -656,7 +658,7 @@
     };
     const clearDragVisuals = () => selectedStopOrderContainer.querySelectorAll('.dragging,.drop-target').forEach(row => row.classList.remove('dragging', 'drop-target'));
     const renderSelectedStopOrder = () => {
-      const selected = selectedStopOrder.map(id => stops.find(item => item.id === id)).filter(Boolean);
+      const selected = selectedStopOrder.map(id => availableStops().find(item => item.id === id)).filter(Boolean);
       if(selected.length!==selectedStopOrder.length){routeEditCancel.hidden=false;routeEditCancel.textContent='선택 취소';return empty(selectedStopOrderContainer,'선택한 장소가 다른 기기에서 변경/삭제되었습니다. 선택을 취소한 뒤 다시 확인해 주세요. 기존 노선은 보존됩니다.');}
       if (!selected.length) return empty(selectedStopOrderContainer, '선택한 장소가 없습니다.');
       selectedStopOrderContainer.replaceChildren();
@@ -710,12 +712,11 @@
     const routeStopKey = stop => [stop.name, Number(stop.lat), Number(stop.lng)].join('|');
     const startRouteEdit = item => {
       if (!stopsLoaded || stopsLoadError) { driverRouteNotice.textContent = '장소를 모두 불러온 뒤 다시 수정해 주세요.'; return; }
-      const matched = (item.stops || []).map(saved => stops.find(entry => saved.id ? entry.id===saved.id : routeStopKey(entry) === routeStopKey(saved)));
-      if (matched.some(entry => !entry)) { driverRouteNotice.style.color = '#c34c4c'; driverRouteNotice.textContent = '이 노선에 현재 장소 목록과 일치하지 않는 장소가 있습니다. 기존 노선을 보존했습니다. 장소 정보를 확인해 주세요.'; return; }
-      editingRouteId = item.id;editingRouteBase=item;
+      const draft=routeEditCatalog(item,stops);
+      editingRouteId=item.id;editingRouteBase=item;editingRouteCatalog=draft.stops;
       document.getElementById('driver-route-name').value = item.name || '';
       stopSearch.value = '';
-      selectedStopOrder = matched.map(entry => entry.id);
+      selectedStopOrder = draft.selected;
       renderStops();
       renderSelectedStopOrder();
       routeSaveButton.textContent = '수정 내용 저장하기';
@@ -726,7 +727,7 @@
       document.getElementById('driver-route-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
     const stopRouteEdit = () => {
-      editingRouteId = null;editingRouteBase=null;
+      editingRouteId = null;editingRouteBase=null;editingRouteCatalog=null;
       driverRouteForm.reset();
       selectedStopOrder = [];
       renderStops();
@@ -784,7 +785,7 @@
     });
     stopSearch.addEventListener('input', renderStops);
     driverRouteForm.addEventListener('submit', async event => {
-      event.preventDefault(); const name = document.getElementById('driver-route-name').value.trim(); const selectedStops = selectedStopOrder.map(id => stops.find(item => item.id === id)).filter(Boolean);
+      event.preventDefault(); const name = document.getElementById('driver-route-name').value.trim(); const selectedStops = selectedStopOrder.map(id => availableStops().find(item => item.id === id)).filter(Boolean);
       if(selectedStops.length!==selectedStopOrder.length){driverRouteNotice.textContent='선택한 장소를 모두 확인할 수 없어 저장하지 않았습니다.';return;}
       if (routeSaveButton.disabled || !stopsLoaded || !routesLoaded || stopsLoadError || routesLoadError) return;
       if (!name || selectedStops.length < 2 || !auth.currentUser) { driverRouteNotice.style.color = '#c34c4c'; driverRouteNotice.textContent = '노선 이름과 장소 2곳 이상을 체크해 주세요.'; return; }
@@ -798,12 +799,12 @@
         addDoc(collection(db, 'alerts'), { title: '셔틀 경로가 변경됐어요', message: name + ' 노선이 등록 또는 변경되었습니다.', createdBy: auth.currentUser.uid, createdAt: serverTimestamp(), type: 'route' }).catch(() => {});
         stopRouteEdit(); driverRouteNotice.style.color = '#158461'; driverRouteNotice.textContent = wasEditing ? '수정되었습니다.' : '등록되었습니다. 이용자 노선 관리에서 바로 볼 수 있어요.';
       }
-      catch { driverRouteNotice.style.color = '#c34c4c'; driverRouteNotice.textContent = '노선을 저장하지 못했습니다. 인터넷 연결과 로그인 상태를 확인한 뒤 다시 시도해 주세요.'; }
+      catch(error) { console.warn('노선 저장 실패',error?.code||'unknown');driverRouteNotice.style.color='#c34c4c';driverRouteNotice.textContent=error.code?mutationErrorMessage(error).replaceAll('삭제','수정'):error.message; }
       finally { routeSaveButton.disabled = false; }
     });
     routeEditCancel.addEventListener('click', stopRouteEdit);
     let stopSubscription = null, routeSubscription = null, editorWaitTimer = null;
-    const subscribeEditorData = () => {
+    const subscribeEditorData = (driver=true) => {
       stopSubscription?.(); routeSubscription?.();
       clearTimeout(editorWaitTimer);
       stopsLoaded = false; routesLoaded = false;
@@ -813,7 +814,8 @@
         if (!stopsLoaded) empty(savedStops, '서버 연결을 기다리고 있습니다. 인터넷 연결을 확인해 주세요.');
         if (!routesLoaded) { empty(registeredRoutes, '서버 연결을 기다리고 있습니다. 인터넷 연결을 확인해 주세요.'); empty(userRouteList, '서버 연결을 기다리고 있습니다. 인터넷 연결을 확인해 주세요.'); }
       }, 12000);
-      stopSubscription = onSnapshot(collection(db, 'stops'), {includeMetadataChanges:true}, snapshot => {
+      if(!driver){stops=[];stopsLoaded=true;renderStops();}
+      if(driver)stopSubscription = onSnapshot(collection(db, 'stops'), {includeMetadataChanges:true}, snapshot => {
       if (snapshot.metadata?.fromCache || snapshot.metadata?.hasPendingWrites) return;
       stopsLoaded = true;
       stopsLoadError = false;
@@ -898,12 +900,12 @@
       const epoch=++authEpoch;
       stopSubscription?.();routeSubscription?.();alertsSubscription?.();clearTimeout(editorWaitTimer);
       tripControls.hidden=!user;
-      if(!user&&!window.localTripPreview){empty(savedStops,'로그인 후 승인된 자료를 확인할 수 있습니다.');empty(userRouteList,'학교에서 승인한 계정으로 로그인해 주세요.');empty(registeredRoutes,'로그인이 필요합니다.');return;}
       try{
-        if(!window.localTripPreview){if(!window.busTripTransport){empty(savedStops,'안전한 연결을 준비하지 못했습니다. 저장소/네트워크 확인 후 다시 열어 주세요.');return;}await window.busTripTransport.access();}
+        let driver=Boolean(window.localTripPreview);
+        if(user&&!window.localTripPreview&&window.busTripTransport)driver=await window.busTripTransport.access()==='driver';
         if(epoch!==authEpoch)return;
-        subscribeEditorData();subscribeAlerts();
-      }catch{empty(savedStops,'학교의 계정 승인이 필요합니다.');empty(userRouteList,'학교의 이용 승인이 필요합니다.');}
+        subscribeEditorData(driver);subscribeAlerts();
+      }catch{if(epoch!==authEpoch)return;subscribeEditorData(false);subscribeAlerts();}
     });
     window.addEventListener('pagehide',()=>{stopSubscription?.();routeSubscription?.();alertsSubscription?.();authUnsubscribe();clearTimeout(editorWaitTimer);clearInterval(etaTimer);});
     }

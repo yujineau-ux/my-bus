@@ -31,9 +31,9 @@ function visibleGps(){return state.status==='paused'?'paused':state.owner&&state
 function publish(){window.dispatchEvent(new CustomEvent('local-trip-state',{detail:{...state,gps:visibleGps()}}));}
 function render(){
   const running=['active','paused'].includes(state.status),owned=state.owner&&running;
-  first.disabled=busy||(!state.loaded&&!connection)||(state.loaded&&running&&!owned);
+  first.disabled=busy||(state.loaded&&running&&!owned);
   end.disabled=busy||!owned||!state.loaded;
-  first.textContent=!state.loaded?(connection?'연결 확인':'상태 확인 중'):!running?'운행 시작':!owned?'조회 전용':uncertain==='paused'?'일시정지 재시도':state.status==='paused'?'운행 재개':collecting?'운행 일시정지':'GPS 연결 재개';
+  first.textContent='위치 공유';first.setAttribute('aria-pressed',String(collecting));first.title=collecting?'위치 공유를 일시정지합니다':'노선 선택 또는 위치 공유 재연결';
   info.textContent=running?`${state.driverLabel} · ${state.ownerLabel} · ${state.routeName}\n시작 ${new Date(state.startedAt).toLocaleString('ko-KR')}`:'현재 운행하지 않습니다.';
   info.style.whiteSpace='pre-line';
   const gps=visibleGps();
@@ -90,7 +90,7 @@ function beginCapture(expiresAt){
   collecting=true;localError='';
   if(!virtualGps){
     const source=new GpsSource();adapter.source?.stop();adapter.source=source;
-    source.start(async point=>{if(!collecting||!controller)return;const current=controller;await current.send(point);if(current.error){localError=message({code:current.error});render();}},e=>{halt();localError=e.message;action('signal').catch(()=>{});render();}).catch(e=>{halt();localError=e.message;render();});
+    source.start(async point=>{if(!collecting||!controller)return;const current=controller;const sent=await current.send(point);if(sent){localError='';render();}if(current.error){localError=message({code:current.error});render();}},e=>{localError=e.message;if(!e.recoverable){halt();action('signal').catch(()=>{});}render();}).catch(e=>{halt();localError=e.message;render();});
   }
   const emit=async()=>{
     if(!collecting||!controller)return;
