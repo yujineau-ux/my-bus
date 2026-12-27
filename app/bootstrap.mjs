@@ -1,4 +1,4 @@
-import {createFirebaseTrip} from './firebase-trip.mjs?v=20261227';
+import {createFirebaseTrip} from './firebase-trip.mjs?v=20261228-login';
 export async function startRuntime({sdk:f,auth,db,firebaseConfig,settings}){
   await auth.authStateReady();
   const deviceName=settings.mode==='emulator'?settings.deviceName:'bus-device';
