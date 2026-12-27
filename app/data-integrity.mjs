@@ -15,9 +15,9 @@ function canonical(value){
 }
 const stamp=value=>value&&typeof value.seconds==='number'?{seconds:value.seconds,nanoseconds:value.nanoseconds??0}:value?.toMillis?.()??value??null;
 export function versionOf(value){return JSON.stringify(canonical({updatedAt:stamp(value?.updatedAt),createdAt:stamp(value?.createdAt),createdBy:value?.createdBy,name:value?.name,lat:value?.lat,lng:value?.lng,stops:value?.stops}));}
-export function mutationErrorMessage(error){
+export function mutationErrorMessage(error,kind){
   if(error?.code==='record-changed')return error.message;
-  if(error?.code==='permission-denied')return '삭제 권한이 없거나 운행 중인 노선입니다. 본인 계정인지 확인하고, 운행 중이면 먼저 운행을 종료해 주세요.';
+  if(error?.code==='permission-denied')return kind==='routes'?'기사 승인 상태 또는 노선의 운행 상태를 확인해 주세요. 운행 중이거나 일시정지된 노선은 먼저 운행을 종료해야 삭제할 수 있습니다.':'변경 권한을 확인해 주세요. 장소는 본인이 등록한 계정으로 변경할 수 있습니다.';
   if(error?.code==='unauthenticated')return '로그인이 만료되었습니다. 다시 로그인해 주세요.';
   if(['unavailable','deadline-exceeded'].includes(error?.code))return '서버에 연결하지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.';
   if(error?.code==='aborted')return '다른 기기에서 동시에 변경했습니다. 새로고침 후 다시 시도해 주세요.';
