@@ -1,4 +1,4 @@
-import {createFirebaseTrip} from './firebase-trip.mjs?v=20261228-login';
+import {createFirebaseTrip} from './firebase-trip.mjs?v=20261228-end';
 export async function startRuntime({sdk:f,auth,db,firebaseConfig,settings}){
   await auth.authStateReady();
   const deviceName=settings.mode==='emulator'?settings.deviceName:'bus-device';
@@ -33,5 +33,5 @@ export async function startRuntime({sdk:f,auth,db,firebaseConfig,settings}){
   const ticker=setInterval(()=>adapter.tick(),5000);
   if(settings.mode==='emulator')window.dispatchEvent(new CustomEvent('bus-demo-ready',{detail:{sdk:f,auth,adapter}}));
   window.addEventListener('pagehide',()=>{clearInterval(ticker);stopAuth();adapter.source?.stop();adapter.close();});
-  import('./trip-ui.mjs?v=20261227').catch(()=>{document.getElementById('trip-status').textContent='운행 화면을 준비하지 못했습니다. 다시 열어 주세요.';});
+  import('./trip-ui.mjs?v=20261228-end').catch(()=>{document.getElementById('trip-status').textContent='운행 화면을 준비하지 못했습니다. 다시 열어 주세요.';});
 }
