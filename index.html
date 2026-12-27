@@ -3,10 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>버스 위치 관제</title>
+  <title>브니엘여자고등학교 · 통학버스</title>
+  <meta name="theme-color" content="#176448" />
+  <meta name="description" content="브니엘여자고등학교 통학버스의 실시간 위치, 노선과 학교 소식을 확인하세요." />
   <script src="//dapi.kakao.com/v2/maps/sdk.js?appkey=1d02952cd9a7f4b4207192ace45c4ad7&autoload=false"></script>
   <style>
-    :root { --navy:#10233f; --blue:#2864dc; --mint:#20c997; --amber:#f4a940; --bg:#f4f7fb; --line:#dfe6f0; --text:#192a43; --muted:#77859a; }
+    :root { --navy:#103e30; --blue:#176448; --mint:#32976b; --amber:#b48b37; --bg:#f5f7f2; --line:#dce6db; --text:#203c30; --muted:#637669; --green-soft:#eaf3e8; --green-dark:#124b37; --paper:#fffefa; }
     *{box-sizing:border-box} [hidden]{display:none!important} body{margin:0;font-family:Inter, Pretendard,system-ui,sans-serif;background:var(--bg);color:var(--text)}
     .app{min-height:100vh;display:grid;grid-template-columns:250px 1fr}.sidebar{background:var(--navy);color:#fff;padding:26px 16px;display:flex;flex-direction:column;gap:14px}.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:18px}.login-brand,.sidebar-user-entry{width:100%;display:flex;align-items:center;justify-content:center;gap:9px;border-radius:10px;padding:12px 14px;font-weight:900;font-size:15px}.login-brand{background:#fff;color:#2864dc}.login-brand:hover{background:#e8f0ff}.sidebar-user-entry{background:#21486f;color:#e2edff;font-size:13px}.sidebar-user-entry:hover{background:#2b5b8b}.brand-mark{width:28px;height:28px;border-radius:8px;background:#2864dc;color:#fff;display:grid;place-items:center;font-weight:900}.company{font-size:11px;color:#9cacbf;margin-top:-20px;margin-left:43px}.nav{display:grid;gap:7px}.nav a{padding:12px 14px;border-radius:10px;color:#b9c8dd;text-decoration:none;font-size:14px}.nav a.active,.nav a:hover{background:#25476e;color:#fff}.nav a span{margin-right:10px}.sidebar-bottom{background:#193556;border-radius:12px;padding:14px;font-size:12px;color:#cbd8e9;line-height:1.55}.live-dot{color:#4de0ae;font-weight:bold}.driver-entry{margin-top:auto;width:100%;display:flex;align-items:center;gap:10px;background:#2864dc;color:#fff;border-radius:10px;padding:13px 14px;font-weight:800;text-align:left}.driver-entry:hover{background:#3a75ed}.driver-entry span{font-size:16px}
     main{padding:27px 32px 34px;max-width:1600px;width:100%;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:25px}.eyebrow{font-size:12px;font-weight:700;color:var(--blue);letter-spacing:.08em}.top h1{margin:4px 0 0;font-size:27px}.top-actions{display:flex;align-items:center;gap:14px}.clock{font-size:13px;color:var(--muted)}button{font:inherit;border:0;cursor:pointer}.refresh{background:var(--blue);color:white;padding:11px 15px;border-radius:9px;font-weight:700;font-size:13px}
@@ -92,10 +94,187 @@
     #trip-start-modal .driver-submit{min-height:48px;border-radius:10px;background:#158461;margin-top:18px}
     #driver-route-notice{display:block;min-height:20px;font-size:13px;line-height:1.6}
     button:disabled{cursor:not-allowed;opacity:.6}
+
+    /* Peniel school identity. Keep all existing screen IDs and interaction hooks. */
+    body{background:var(--bg);color:var(--text);line-height:1.5;-webkit-text-size-adjust:100%}
+    button,input,select,textarea{font-family:inherit}
+    button,a,input,select{ -webkit-tap-highlight-color:transparent }
+    button,a{touch-action:manipulation}
+    button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #a7832c;outline-offset:3px}
+    button{min-height:44px}
+    .role-screen{
+      min-height:100vh;min-height:100svh;height:auto;grid-template-columns:repeat(2,minmax(0,1fr));
+      grid-template-rows:auto auto;align-content:center;gap:22px;
+      padding:clamp(28px,5vw,72px) max(24px,calc((100vw - 1040px)/2));
+      background:radial-gradient(ellipse at 90% 0%,#e2eddf 0,transparent 55%),var(--bg);
+    }
+    .role-school-header{grid-column:1/-1;padding:0 0 14px;min-width:0}
+    .school-wordmark{display:flex;align-items:center;gap:12px;color:var(--green-dark)}
+    .school-wordmark img{width:54px;height:54px;flex:none;object-fit:contain;border-radius:50%;background:#fff;border:1px solid var(--line);padding:3px}
+    .school-wordmark strong{display:block;font-size:18px;letter-spacing:-.04em}
+    .school-wordmark span{display:block;font-size:12px;letter-spacing:.08em;color:var(--muted)}
+    .role-school-header h1{font-size:clamp(30px,5vw,48px);line-height:1.25;letter-spacing:-.06em;font-weight:800;color:var(--green-dark);margin:32px 0 10px;word-break:keep-all}
+    .role-school-header>p{margin:0;color:var(--muted);font-size:15px;word-break:keep-all}
+    .role-option{min-height:290px;padding:32px;min-width:0;border-radius:24px;box-shadow:0 8px 30px #183f2408;transition:box-shadow .18s}
+    .role-option:hover{transform:none;box-shadow:0 10px 32px #183f2415}
+    .role-user{background:linear-gradient(135deg,#1c704f,#114b37);color:#fff;border:1px solid #176448}
+    .role-driver{background:var(--paper);color:var(--text);border:1px solid var(--line)}
+    .role-icon{font-size:26px;margin:0 0 14px;width:48px;height:48px;display:grid;place-items:center;background:#ffffff18;border:1px solid #ffffff24;border-radius:14px}
+    .role-driver .role-icon{background:var(--green-soft);border-color:var(--line)}
+    .role-kicker{font-size:11px;letter-spacing:.12em;margin:0 0 6px;color:#c5e4d1;opacity:1}
+    .role-driver .role-kicker{color:var(--muted)}
+    .role-option h2{font-size:30px;letter-spacing:-.05em;line-height:1.25;margin:0 0 10px}
+    .role-option p{margin:0 0 24px;max-width:none;font-size:15px;line-height:1.65;color:#e1f0e6;word-break:keep-all}
+    .role-driver p{color:var(--muted)}
+    .role-action{width:100%;min-height:52px;margin-top:auto;display:flex;align-items:center;justify-content:space-between;border-radius:13px;background:var(--paper);color:var(--green-dark);padding:13px 18px;font-size:15px;font-weight:800}
+    .role-action::after{content:'→';font-size:21px;font-weight:400}
+    .role-driver .role-action{background:var(--green-soft);color:var(--green-dark)}
+    .app{grid-template-columns:216px minmax(0,1fr);background:var(--bg)}
+    .sidebar{background:var(--navy);padding:28px 16px;gap:16px}
+    .nav a{color:#c7ddd0;border-radius:12px;font-weight:700;min-height:46px}
+    .nav a.active,.nav a:hover{background:#2a5c46;color:#fff}
+    .sidebar-bottom{background:#1a4a38;color:#d5e7dc;border:1px solid #ffffff12;border-radius:14px}
+    #dashboard>main{padding:28px 30px 36px;max-width:1440px}
+    #dashboard .top{gap:16px;margin:0 0 24px;align-items:center}
+    .top h1{font-size:28px;line-height:1.25;letter-spacing:-.05em;margin-top:10px;color:var(--green-dark)}
+    .top .eyebrow{font-size:14px;letter-spacing:-.03em}
+    .eyebrow img{flex:none;box-shadow:0 0 0 1px var(--line)}
+    .clock{font-variant-numeric:tabular-nums;color:var(--muted)}
+    .refresh,.driver-submit,.user-submit,.gps-help-retry,.notification-toggle,.driver-route-form>button{background:var(--blue);color:#fff;border-radius:12px}
+    .gps-help-retry:hover,.refresh:hover,.driver-submit:hover{background:var(--green-dark)}
+    #current-location{min-height:46px;font-size:13px;border:1px solid var(--line);background:var(--paper);color:var(--green-dark);border-radius:12px}
+    .content{gap:20px;grid-template-columns:minmax(0,1.8fr) minmax(290px,1fr)}
+    .panel,.driver-tool,.alert-card,.notice-card{background:var(--paper);border-color:var(--line);border-radius:20px;box-shadow:0 4px 20px #20442b04}
+    .panel-head{padding:20px;gap:12px}
+    .panel-title{color:var(--text);font-size:16px;letter-spacing:-.025em}
+    .sub,.form-help,.driver-tool p,.alert-card small,.driver-notice{color:var(--muted)}
+    .sub{font-size:12px;line-height:1.6}
+    .map{height:560px;min-height:360px;background:#e7eee1}
+    .fleet{padding:0 16px 16px}
+    .fleet-row{grid-template-columns:42px minmax(0,1fr);gap:12px;min-height:68px;border-color:var(--line);padding:14px 4px}
+    .fleet-row strong{font-size:15px;line-height:1.5;word-break:keep-all}
+    .fleet-row:hover{background:var(--green-soft)}
+    .route-badge{width:38px;height:38px;background:var(--green-soft);color:var(--blue);border:1px solid var(--line);border-radius:12px;font-size:11px}
+    .preference-open,.preference-toggle,.trip-end-cancel,.location-button{background:var(--green-soft);color:var(--green-dark);border-color:var(--line);border-radius:10px}
+    .preference-open{min-height:44px;padding:10px 12px}
+    .preference-open:hover{background:#dcebd9}
+    .route-stop-detail{margin:0 0 12px 48px;background:#f0f5ed;border-color:var(--line);padding:8px;border-radius:14px;color:var(--muted)}
+    .route-stop-detail strong{padding:5px 6px;color:var(--text)}
+    .stop-focus{min-height:46px;padding:10px;color:var(--green-dark);border:1px solid transparent;border-radius:10px;font-size:14px;overflow-wrap:anywhere}
+    .stop-focus[aria-pressed="true"],.stop-focus:hover,.stop-focus:focus-visible{background:#ddebd6;border-color:#bad0b4}
+    .user-preferences{background:#f1f6ed;border-radius:14px}
+    .preference-toggle.is-active{background:#dcebd9;color:var(--green-dark);border-color:#a9c6a2}
+    .notice-card{border-left:4px solid var(--blue);padding:22px}
+    .notice-card strong{font-size:16px;line-height:1.6}
+    .notice-card p,.alert-card p{color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+    .notice-link{color:var(--green-dark);min-height:44px;display:inline-flex;align-items:center;text-underline-offset:4px}
+    .alert-card{padding:20px}
+    .alert-card h3{color:var(--text);line-height:1.5;overflow-wrap:anywhere}
+    .toast{background:var(--navy);border:1px solid #ffffff24;border-radius:14px}
+    .driver-console,.route-screen,.alert-screen{background:var(--bg);color:var(--text)}
+    .driver-console{padding:32px 24px}
+    .driver-console-head h1{font-size:30px;line-height:1.3;letter-spacing:-.05em;color:var(--green-dark);margin-top:12px}
+    .driver-close-console,.route-back,.alert-back{background:var(--green-soft);border:1px solid var(--line);color:var(--green-dark);border-radius:12px}
+    .driver-tool{padding:22px}
+    .driver-tool h2{font-size:18px;color:var(--green-dark);letter-spacing:-.03em}
+    .saved-row{border-color:var(--line);background:#f6f8f2;gap:8px;padding:12px;border-radius:12px}
+    .saved-row>div{flex:1;min-width:0}
+    .saved-row strong{white-space:normal;overflow-wrap:anywhere;line-height:1.5}
+    .saved-row:has(input:checked){border-color:#8db187;background:var(--green-soft)}
+    .saved-row input[type="checkbox"]{width:22px;height:22px;accent-color:var(--blue)}
+    .saved-row small{color:var(--muted);overflow-wrap:anywhere}
+    .saved-row button{min-height:44px;margin-left:0;padding:8px 10px}
+    .saved-row .edit-route{margin-left:0;background:var(--green-soft);border-color:var(--line);color:var(--green-dark)}
+    .order-row.drop-target{border-color:var(--blue);box-shadow:inset 0 3px 0 var(--blue)}
+    .drag-handle{min-width:44px;min-height:44px;display:grid;place-items:center;color:var(--muted);padding:8px;margin:-6px 0}
+    .empty-list{border-color:#ccd9c8;background:#fafbf7;color:var(--muted);line-height:1.7}
+    .driver-form label,.user-form label,.driver-card .form-help,.user-preferences label{color:var(--text)}
+    input:not([type="checkbox"]),select,textarea{min-width:0;max-width:100%;min-height:48px;border-color:#cddbc8;border-radius:12px;font-size:16px;line-height:1.5;background:#fff;color:var(--text)}
+    .driver-route-form input,.driver-route-form select,.driver-form input,.user-form input{font-size:16px;padding:12px}
+    .user-preferences select,.driver-card select,.trip-controls select{font-size:16px;min-height:48px}
+    .driver-modal,.user-modal,.gps-help-modal,.trip-end-modal{background:#102d2280;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+    .driver-card,.user-card,.gps-help-card,.trip-end-card{background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:26px;box-shadow:0 24px 70px #102d2233;width:min(100%,420px);max-height:calc(100vh - 32px);max-height:calc(100svh - 32px);max-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));scroll-padding-bottom:16px}
+    .driver-card h2,.gps-help-card h2,.trip-end-card h2{color:var(--green-dark);font-size:22px;line-height:1.35;letter-spacing:-.04em;padding-right:24px}
+    .driver-close,.user-close,.gps-help-close,.trip-end-close{width:44px;height:44px;right:10px;top:10px;border-radius:50%;color:var(--muted)}
+    .driver-submit,.gps-help-retry{min-height:50px}
+    .gps-help-guide{background:var(--green-soft);color:var(--text);border-radius:14px}
+    #trip-start-modal .driver-submit,.trip-start{background:var(--blue)}
+    #trip-start[aria-pressed="true"],#current-location[aria-pressed="true"]{background:#dcebd9;color:var(--green-dark);box-shadow:inset 0 0 0 2px var(--blue)}
+    #trip-start,#trip-stop{height:60px;min-height:60px;font-size:15px;border-radius:14px}
+    .trip-stop,.trip-end-confirm{color:#a73636;background:#fff0ed;border:1px solid #edc9c2}
+    .trip-end-confirm{background:#b44337;color:#fff}
+    @media(max-width:1000px){
+      .app{display:block}
+      .sidebar{padding:10px 16px;background:var(--paper);border-bottom:1px solid var(--line);box-shadow:0 2px 12px #20442b05}
+      .nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:100%;white-space:normal}
+      .nav a{display:flex;align-items:center;justify-content:center;min-width:0;min-height:46px;padding:10px 12px;text-align:center;font-size:14px;color:var(--muted)}
+      .nav a.active{background:var(--green-soft);color:var(--green-dark)}
+      .nav a:hover{color:var(--green-dark)}
+      #dashboard>main{padding:22px 20px 30px}
+      .content{grid-template-columns:1fr;gap:16px}
+      .map{height:54vh;height:54svh;min-height:340px;max-height:560px}
+    }
+    @media(max-width:700px){
+      .role-screen{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;align-content:start;gap:14px;padding:max(24px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+      .role-school-header{padding:0 0 8px}
+      .school-wordmark img{width:46px;height:46px}
+      .school-wordmark strong{font-size:16px}
+      .role-school-header h1{font-size:32px;margin-top:26px}
+      .role-school-header>p{font-size:14px}
+      .role-option{min-height:0;padding:24px;border-radius:20px}
+      .role-option h2{font-size:26px}
+      .role-option p{font-size:14px;margin-bottom:18px}
+      .role-icon{width:40px;height:40px;font-size:22px;margin-bottom:12px}
+      .driver-console{padding:24px 16px max(24px,env(safe-area-inset-bottom))}
+      .driver-console-head{gap:12px}
+      .driver-console-head h1{font-size:26px}
+      .driver-tool{padding:18px;border-radius:18px}
+      .driver-console .driver-tools{gap:14px}
+      .saved-row{flex-wrap:wrap}
+      .saved-row>div{flex-basis:calc(100% - 60px)}
+      .saved-row button{flex:1 1 70px}
+      .saved-row .edit-route+button{margin-left:0}
+      .coordinate-row{grid-template-columns:1fr}
+    }
+    @media(max-width:640px){
+      .sidebar{padding:8px max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left))}
+      #dashboard>main{display:flex;flex-direction:column;padding:0;min-height:calc(100svh - 63px)}
+      #dashboard .top{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:0;padding:20px max(18px,env(safe-area-inset-right)) 18px max(18px,env(safe-area-inset-left));background:var(--bg)}
+      .top h1{font-size:27px;line-height:1.25;margin:12px 0 0}
+      .top .eyebrow{font-size:14px}
+      .top-actions{width:100%;justify-content:flex-end}
+      #current-location{min-height:44px;padding:8px 14px}
+      .content{display:grid;gap:16px}
+      .content>.panel:first-child{border:1px solid var(--line);border-left:0;border-right:0;background:var(--paper);border-radius:0;overflow:hidden}
+      .content>.panel:first-child .panel-head{padding:14px 18px}
+      .map{height:52vh;height:52svh;min-height:300px;max-height:520px;border:0}
+      .content>.panel:nth-child(2){margin:0 14px 20px;border-radius:18px}
+      .panel-head{padding:18px 16px;flex-wrap:wrap}
+      .panel-title{font-size:16px}
+      #dashboard .dashboard-alert-panel{padding:0 14px max(24px,env(safe-area-inset-bottom))}
+      .notice-card,.alert-card{padding:18px;border-radius:16px}
+      .route-stop-detail{margin-left:0}
+      .driver-card,.user-card,.gps-help-card,.trip-end-card{padding:24px 20px;border-radius:20px}
+      .trip-controls{gap:10px}
+      .toast-stack{bottom:max(16px,env(safe-area-inset-bottom))}
+    }
+    @media(max-height:500px) and (orientation:landscape){
+      .role-screen{align-content:start}
+      .map{height:70svh;min-height:240px}
+      .driver-modal,.gps-help-modal,.trip-end-modal{align-items:start}
+    }
+    @media(prefers-reduced-motion:reduce){.role-option{transition:none}}
   </style>
 </head>
 <body>
-  <section class="role-screen" id="role-screen" aria-label="이용 방식 선택"><section class="role-option role-user"><span class="role-icon" aria-hidden="true">🗺️</span><span class="role-kicker">BUS LOCATION</span><h1>이용자</h1><p>실시간 차량 위치와 운행 지도를 확인하세요.</p><button class="role-action" id="role-user" type="button">지도 이용하기</button></section><section class="role-option role-driver"><span class="role-icon" aria-hidden="true">🚌</span><span class="role-kicker">DRIVER ACCESS</span><h1>기사</h1><p>로그인 후 운행을 시작하고 현재 위치를 공유하세요.</p><button class="role-action" id="role-driver" type="button">기사 로그인</button></section></section>
+  <section class="role-screen" id="role-screen" aria-label="이용 방식 선택">
+    <header class="role-school-header">
+      <div class="school-wordmark"><img src="pniel-logo.jpeg" alt="브니엘여자고등학교 로고" width="54" height="54"><div><strong>브니엘여자고등학교</strong><span>우리 학교 통학버스</span></div></div>
+      <h1>우리 학교 버스,<br>한눈에.</h1><p>등하교에 필요한 버스 위치와 소식을 확인하세요.</p>
+    </header>
+    <section class="role-option role-user"><span class="role-icon" aria-hidden="true">🗺️</span><span class="role-kicker">BUS LOCATION</span><h2>이용자</h2><p>지금 버스가 어디에 있는지,<br>내가 탈 노선과 정류장을 확인해요.</p><button class="role-action" id="role-user" type="button">지도 이용하기</button></section>
+    <section class="role-option role-driver"><span class="role-icon" aria-hidden="true">🚌</span><span class="role-kicker">DRIVER ACCESS</span><h2>기사</h2><p>기사 계정으로 로그인하고<br>노선 관리와 위치 공유를 시작하세요.</p><button class="role-action" id="role-driver" type="button">기사 로그인</button></section>
+  </section>
   <div class="app" id="dashboard" hidden>
     <aside class="sidebar"><nav class="nav"><a class="active" href="#map"><span>◉</span>실시간 위치</a><a href="#alerts"><span>◌</span>알림 센터</a></nav><div class="sidebar-bottom" aria-live="polite">운행 정보를 확인하는 중입니다.</div></aside>
     <main><header class="top"><div><div class="eyebrow" style="display:flex;align-items:center;gap:8px;color:#111;font-weight:800"><img src="pniel-logo.jpeg" alt="브니엘여자고등학교 로고" style="width:38px;height:38px;border-radius:50%;object-fit:cover">브니엘여자고등학교</div><h1 id="page-title">실시간 차량 위치</h1></div><div class="top-actions"><div class="clock" id="clock"></div><button class="refresh" id="current-location">⌖ 현재 위치</button><span id="refresh" hidden></span></div></header>
@@ -107,7 +286,7 @@
     const c=document.getElementById('clock');
     function tick(){c.textContent=new Intl.DateTimeFormat('ko-KR',{dateStyle:'medium',timeStyle:'medium'}).format(new Date());}
     tick();setInterval(tick,1000);
-    const mapRoot=document.getElementById('kakao-map');mapRoot.style.minHeight='430px';
+    const mapRoot=document.getElementById('kakao-map');
     let mapStarted=false,sdkReady=false;
     function showBackupMap(){
       if(mapStarted)return;
@@ -191,11 +370,27 @@
     let selectedRouteLine = null;
     let selectedRouteMarkers = [];
     let favoriteRouteLine=null,favoritePlaceMarker=null;
+    let focusedStop=null;
+    const resetStopFocus=()=>{focusedStop?.button.setAttribute('aria-pressed','false');focusedStop=null;};
+    const toggleStopFocus=(routeId,stop,index,button)=>{
+      const map=window.busMap,lat=Number(stop.lat),lng=Number(stop.lng);
+      if(!map||!window.kakao||!Number.isFinite(lat)||!Number.isFinite(lng))return;
+      const key=JSON.stringify([routeId,stop.id??index,lat,lng]);
+      if(focusedStop?.key===key){
+        const previous=focusedStop.previous;
+        resetStopFocus();
+        map.setLevel(previous.level,{animate:false});map.setCenter(previous.center);
+        return;
+      }
+      const previous={center:map.getCenter(),level:map.getLevel()};
+      resetStopFocus();focusedStop={key,previous,button};button.setAttribute('aria-pressed','true');
+      map.setLevel(3);map.panTo(new kakao.maps.LatLng(lat,lng));
+    };
     const svgIcon = (fill, stroke, label) => 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="44" height="52" viewBox="0 0 44 52"><path d="M22 2C12 2 4 10 4 20c0 14 18 29 18 29s18-15 18-29C40 10 32 2 22 2z" fill="${fill}" stroke="${stroke}" stroke-width="3"/><circle cx="22" cy="20" r="8" fill="white"/><text x="22" y="24" text-anchor="middle" font-family="Arial" font-size="11" font-weight="bold" fill="${fill}">${label}</text></svg>`);
     const mapMarkerImage = (src, width = 44, height = 52) => new kakao.maps.MarkerImage(src, new kakao.maps.Size(width, height), { offset: new kakao.maps.Point(width / 2, height) });
     const userMarkerIcon = () => mapMarkerImage(svgIcon('#2864dc', '#ffffff', '나'));
     const placeMarkerIcon = () => mapMarkerImage(svgIcon('#e79d32', '#ffffff', '장'));
-    const favoriteStopIcon = () => mapMarkerImage(svgIcon('#2864dc', '#ffffff', '★'), 48, 56);
+    const favoriteStopIcon = () => mapMarkerImage(svgIcon('#176448', '#ffffff', '★'), 48, 56);
     const favoriteKey = pair => JSON.stringify([pair.routeId, pair.stopName]);
     const readPreference = () => {
       try {
@@ -210,6 +405,7 @@
     const showSelectedRoute = routeId => {
       const route = routePlans[routeId];
       if (!route || !window.busMap || !window.kakao) return;
+      resetStopFocus();
       selectedRouteId = routeId;
       if (selectedRouteLine) selectedRouteLine.setMap(null);
       selectedRouteMarkers.forEach(marker => marker.setMap(null));
@@ -221,11 +417,11 @@
       favoriteRouteLine?.setMap(null);favoritePlaceMarker?.setMap(null);favoriteRouteLine=null;favoritePlaceMarker=null;
       const main=routePlans[favorite.routeId];
       if(!isFavoriteRoute&&main?.points?.length>=2){
-        favoriteRouteLine=new kakao.maps.Polyline({path:main.points.map(([lat,lng])=>new kakao.maps.LatLng(lat,lng)),strokeWeight:7,strokeColor:'#18a9b8',strokeOpacity:.9});favoriteRouteLine.setMap(window.busMap);
+        favoriteRouteLine=new kakao.maps.Polyline({path:main.points.map(([lat,lng])=>new kakao.maps.LatLng(lat,lng)),strokeWeight:7,strokeColor:'#27845c',strokeOpacity:.9});favoriteRouteLine.setMap(window.busMap);
         const stop=main.stops.find(s=>s.name===favorite.stopName);
         if(stop)favoritePlaceMarker=new kakao.maps.Marker({map:window.busMap,position:new kakao.maps.LatLng(Number(stop.lat),Number(stop.lng)),image:favoriteStopIcon(),zIndex:10,title:'내 탑승 장소: '+stop.name});
       }
-      selectedRouteLine = new kakao.maps.Polyline({ path, strokeWeight: isFavoriteRoute ? 7 : 3, strokeColor: isFavoriteRoute ? '#18a9b8' : '#8a96a8', strokeOpacity: isFavoriteRoute ? .9 : .45, strokeStyle: 'solid' });
+      selectedRouteLine = new kakao.maps.Polyline({ path, strokeWeight: isFavoriteRoute ? 7 : 3, strokeColor: isFavoriteRoute ? '#27845c' : '#8a96a8', strokeOpacity: isFavoriteRoute ? .9 : .45, strokeStyle: 'solid' });
       selectedRouteLine.setMap(window.busMap);
       selectedRouteMarkers = path.map((position, index) => {
         const stop = route.stops?.[index];
@@ -319,7 +515,7 @@
       row.append(badge, text);
       const detail = document.createElement('div'); detail.className = 'route-stop-detail'; detail.hidden = true;
       const heading = document.createElement('strong'); heading.textContent = data.name + ' 정차 장소'; detail.append(heading);
-      (data.stops || []).forEach((stop, index) => { const item = document.createElement('button'); item.type = 'button'; item.className = 'stop-focus'; item.textContent = (index + 1) + '. ' + stop.name; item.onclick = () => { const lat = Number(stop.lat), lng = Number(stop.lng); if (!window.busMap || !window.kakao || !Number.isFinite(lat) || !Number.isFinite(lng)) return; const position = new kakao.maps.LatLng(lat, lng); window.busMap.setLevel(3); window.busMap.panTo(position); }; detail.append(item); });
+      (data.stops || []).forEach((stop, index) => { const item = document.createElement('button'); item.type = 'button'; item.className = 'stop-focus'; item.textContent = (index + 1) + '. ' + stop.name; item.setAttribute('aria-pressed','false');item.onclick = () => toggleStopFocus(id,stop,index,item); detail.append(item); });
       userRouteList.append(row, detail);
     };
     window.addEventListener('busmapready', () => { if (selectedRouteId) showSelectedRoute(selectedRouteId); });
@@ -425,6 +621,7 @@
     };
     const startPersonalLocation = () => {
       if (!navigator.geolocation || !window.isSecureContext) { openGpsHelp(); return; }
+      resetStopFocus();
       stopPersonalLocation();
       centerOnNextLocation = true;
       setPersonalGpsButton(true);
