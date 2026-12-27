@@ -32,12 +32,12 @@ function publish(){window.dispatchEvent(new CustomEvent('local-trip-state',{deta
 function render(){
   const running=['active','paused'].includes(state.status),owned=state.owner&&running;
   first.disabled=busy||(state.loaded&&running&&!owned);
-  end.disabled=busy||!owned||!state.loaded;
+  end.disabled=busy||!running||!(state.canEnd??state.owner)||!state.loaded;
   first.textContent='위치 공유';first.setAttribute('aria-pressed',String(collecting));first.title=collecting?'위치 공유를 일시정지합니다':'노선 선택 또는 위치 공유 재연결';
   info.textContent=running?`${state.driverLabel} · ${state.ownerLabel} · ${state.routeName}\n시작 ${new Date(state.startedAt).toLocaleString('ko-KR')}`:'현재 운행하지 않습니다.';
   info.style.whiteSpace='pre-line';
   const gps=visibleGps();
-  status.textContent=(busy&&uncertain?'GPS 수집 중단 · 서버 저장 확인 중':labels[gps]||labels.loading)+(localError?' · '+localError:'')+(uncertain&&!busy?' · '+(uncertain==='ended'?'종료':'일시정지')+' 저장 미확정':'')+(running&&!owned?' · 다른 기기의 운행(조회 전용)':'');
+  status.textContent=(busy&&uncertain?'GPS 수집 중단 · 서버 저장 확인 중':labels[gps]||labels.loading)+(localError?' · '+localError:'')+(uncertain&&!busy?' · '+(uncertain==='ended'?'종료':'일시정지')+' 저장 미확정':'')+(running&&!owned?(state.canEnd?' · 다른 기기의 운행 · 이 계정에서 종료 가능':' · 다른 기기의 운행(조회 전용)'):'');
   status.style.color=localError||gps==='disconnected'?'#c34c4c':'#158461';
   const favorite=readPreference();const selected=favorite.routeId&&favorite.routeId!==state.routeId;
   sidebar.textContent=selected?'선택한 노선은 현재 운행하지 않습니다.':`${state.routeName||'셔틀버스'}\n${labels[gps]||labels.loading}${state.lastGpsAt&&gps!=='ended'?'\n마지막 수신 '+new Date(state.lastGpsAt).toLocaleTimeString('ko-KR'):''}`;
@@ -131,7 +131,7 @@ $('trip-start-confirm').onclick=async()=>{
   catch(e){localError=message(e);startModal.hidden=true;await refresh().catch(()=>{});}
   finally{busy=false;render();}
 };
-end.onclick=()=>{if(!state.owner||busy)return;$('trip-end-error').textContent='';endModal.hidden=false;};
+end.onclick=()=>{if(!(state.canEnd??state.owner)||!['active','paused'].includes(state.status)||!state.loaded||busy)return;$('trip-end-error').textContent='';endModal.hidden=false;};
 const close=()=>{if(!busy)endModal.hidden=true;};
 $('trip-end-close').onclick=close;$('trip-end-cancel').onclick=close;endModal.onclick=e=>{if(e.target===endModal)close();};
 $('trip-end-confirm').onclick=async()=>{
