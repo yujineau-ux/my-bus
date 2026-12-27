@@ -24,8 +24,17 @@ export function createFirebaseTrip({sdk:f,auth,deviceAuth,db,deviceDb,namespace=
   function snap(store,c,id,cb){return f.onSnapshot(ref(store,c,id),{includeMetadataChanges:true},s=>{if(s.metadata.fromCache||s.metadata.hasPendingWrites)return;cb(s.exists()?s.data():null);},bad);}
   async function identity(){
     const user=auth.currentUser;if(!user)throw error('login-required');
-    const a=await f.getDocFromServer(ref(db,'accounts',user.uid));
-    account=a.exists()?a.data():null;
+    const provider=user.providerData?.some(p=>p.providerId==='password');
+    if(!provider)throw error('login-required');
+    account=await f.runTransaction(db,async tx=>{
+      const target=ref(db,'accounts',user.uid),a=await tx.get(target);
+      if(a.exists()){
+        if(a.data().enabled!==true)tx.update(target,{enabled:true});
+        return {...a.data(),enabled:true};
+      }
+      const value={enabled:true,displayName:'버스 기사'};
+      tx.set(target,value);return value;
+    },{maxAttempts:3});
     return user;
   }
   async function access(){
@@ -97,7 +106,9 @@ export function createFirebaseTrip({sdk:f,auth,deviceAuth,db,deviceDb,namespace=
       const d={driverLabel:device.publicLabel||account.displayName,routeName:r.name,stopOrder:r.stops};
       await f.runTransaction(deviceDb,async tx=>{
         const lock=await tx.get(ref(deviceDb,'locks',uid)),routeLock=await tx.get(ref(deviceDb,'routeLocks',p.routeId));
-        for(const l of [lock,routeLock])if(l.exists()){const previous=await tx.get(ref(deviceDb,'sessions',l.data().sessionId));if(!previous.exists()||previous.data().status!=='ended')throw error('already-exists');}
+        // Other accounts' sessions are private. The route lock is read for transaction
+        // conflicts; server rules check its previous session before allowing reuse.
+        if(lock.exists()){const previous=await tx.get(ref(deviceDb,'sessions',lock.data().sessionId));if(!previous.exists()||previous.data().status!=='ended')throw error('already-exists');}
         tx.set(ref(deviceDb,'sessions',id),s);tx.set(ref(deviceDb,'details',id),d);tx.set(ref(deviceDb,'locks',uid),{sessionId:id});tx.set(ref(deviceDb,'routeLocks',p.routeId),{sessionId:id});tx.set(ref(deviceDb,'vehicles',uid),position(s,d));
       },{maxAttempts:1});await confirm(id);return {sessionId:id,expiresAt};
     }
