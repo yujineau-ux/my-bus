@@ -12,7 +12,7 @@ export function createFirebaseTrip({sdk:f,auth,deviceAuth,db,deviceDb,namespace=
     const status=session?.status||vehicle?.status||'idle',matching=vehicle&&(!session||vehicle.sessionId===session.id&&vehicle.generation===session.generation);
     const recent=matching&&status==='active'&&vehicle.gps==='sharing'&&ms(vehicle.positionAt)>0&&now()-ms(vehicle.positionAt)>=0&&now()-ms(vehicle.positionAt)<=90000;
     const gps=readError?'disconnected':!loaded?'loading':status==='paused'?'paused':['idle','ended'].includes(status)?'ended':recent?'sharing':vehicle?.gps==='connecting'&&now()-ms(vehicle.receivedAt)<20000?'connecting':'disconnected';
-    return {loaded:loaded&&!readError,status,gps,sessionId:session?.id||vehicle?.sessionId||'',owner:Boolean(session&&session.ownerUid===deviceAuth.currentUser?.uid&&device?.enabled),
+    return {loaded:loaded&&!readError,status,gps,sessionId:session?.id||vehicle?.sessionId||'',owner:Boolean(session&&session.ownerUid===deviceAuth.currentUser?.uid&&device?.enabled),canEnd:Boolean(!publicView&&session&&account?.enabled&&auth.currentUser?.uid===session.accountUid),
       driverLabel:details?.driverLabel||vehicle?.driverLabel||'학교 셔틀',ownerLabel:'운행을 시작한 브라우저',routeId:session?.routeId||vehicle?.routeId||selection,routeName:details?.routeName||vehicle?.routeName||'',
       stopOrder:details?.stopOrder||[],startedAt:ms(session?.startedAt||vehicle?.startedAt),pausedAt:status==='paused'?ms(session?.changedAt):null,generation:session?.generation||vehicle?.generation||0,sequence:matching?vehicle.sequence:0,
       lastGpsAt:matching&&Number.isFinite(vehicle.lat)?ms(vehicle.positionAt):0,lat:recent?vehicle.lat:null,lng:recent?vehicle.lng:null,
@@ -118,7 +118,21 @@ export function createFirebaseTrip({sdk:f,auth,deviceAuth,db,deviceDb,namespace=
       // One write. Server rules independently validate identity, grant, session, sequence and timestamp.
       await f.setDoc(ref(deviceDb,'vehicles',uid),position(session,details,vehicle,{generation:p.generation??session.generation,sequence:p.sequence??(vehicle?.sequence||0)+1,capturedAt:action==='gps'?f.Timestamp.fromMillis(p.capturedAt??now()):(vehicle?.capturedAt??null),positionAt:action==='gps'?f.serverTimestamp():(vehicle?.positionAt??null),gps:action==='gps'?'sharing':'disconnected',lat:action==='gps'?p.lat:(vehicle?.lat??null),lng:action==='gps'?p.lng:(vehicle?.lng??null)}));return {stored:true};
     }
-    const target={pause:'paused',resume:'active',end:'ended'}[action];if(!target)throw error('invalid-argument');
+    if(action==='end'){
+      if(publicView||!auth.currentUser||auth.currentUser.uid!==uid)throw error('login-required');
+      await f.runTransaction(db,async tx=>{
+        const s=await tx.get(ref(db,'sessions',p.sessionId));
+        if(!s.exists()||s.data().accountUid!==auth.currentUser.uid)throw error('permission-denied');
+        if(s.data().status==='ended')return;
+        const v=await tx.get(ref(db,'vehicles',uid)),d=await tx.get(ref(db,'details',p.sessionId));
+        if(!v.exists()||!d.exists())throw error('failed-precondition');
+        const next={...s.data(),status:'ended',generation:s.data().generation+1,changedAt:f.serverTimestamp()};
+        tx.update(s.ref,{status:'ended',generation:next.generation,changedAt:f.serverTimestamp()});
+        tx.set(v.ref,position(next,d.data(),v.data()));
+      },{maxAttempts:3});
+      await confirm(p.sessionId);return {ended:true};
+    }
+    const target={pause:'paused',resume:'active'}[action];if(!target)throw error('invalid-argument');
     const current=await own(p.sessionId);if(action==='resume'&&current.status!=='paused'||current.status==='ended')throw error('failed-precondition');
     const expiresAt=await lease();
     await f.runTransaction(deviceDb,async tx=>{
