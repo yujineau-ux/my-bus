@@ -175,11 +175,13 @@
     .saved-favorite-menu[open]>summary::after{transform:rotate(225deg)}
     .saved-favorite-current{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .saved-favorite-list{list-style:none;max-height:220px;overflow-y:auto;margin:0;padding:4px 6px 6px;border-top:1px solid var(--line)}
-    .saved-favorite-item{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:2px}
-    .saved-favorite-remove{width:44px;min-height:44px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--muted);font-size:24px;line-height:1}
-    .saved-favorite-remove:hover{background:#fff0ed;color:#a73636}
-    .saved-favorite-choose{min-width:0;min-height:44px;padding:9px 8px;border:0;border-radius:8px;background:transparent;color:var(--text);text-align:left;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
-    .saved-favorite-choose:hover,.saved-favorite-choose[aria-pressed="true"]{background:var(--green-soft);color:var(--green-dark)}
+    .saved-favorite-item{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:0;border-radius:8px}
+    .saved-favorite-item:has(.saved-favorite-choose[aria-pressed="true"]),.saved-favorite-item:has(.saved-favorite-choose:hover){background:var(--green-soft)}
+    .saved-favorite-remove{width:44px;min-height:44px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:var(--muted);font-size:24px;line-height:1}
+    .saved-favorite-remove:hover{background:transparent;color:#a73636}
+    .saved-favorite-choose{min-width:0;min-height:44px;padding:9px 8px 9px 0;border:0;border-radius:0;background:transparent;color:var(--text);text-align:left;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+    .saved-favorite-choose:hover,.saved-favorite-choose[aria-pressed="true"]{background:transparent;color:var(--green-dark)}
+    .school-home{padding:0;border:0;background:transparent;text-align:left;min-height:44px;cursor:pointer}
     .saved-favorite-menu>summary:focus-visible{outline:3px solid #a7832c;outline-offset:2px;border-radius:12px}
     .notice-card{border-left:4px solid var(--blue);padding:22px}
     .notice-card strong{font-size:16px;line-height:1.6}
@@ -292,7 +294,7 @@
   </section>
   <div class="app" id="dashboard" hidden>
     <aside class="sidebar"><nav class="nav"><a class="active" href="#map"><span>◉</span>실시간 위치</a><a href="#alerts"><span>◌</span>알림 센터</a></nav><div class="sidebar-bottom" aria-live="polite">운행 정보를 확인하는 중입니다.</div></aside>
-    <main><header class="top"><div><div class="eyebrow" style="display:flex;align-items:center;gap:8px;color:#111;font-weight:800"><img src="pniel-logo.jpeg" alt="브니엘여자고등학교 로고" style="width:38px;height:38px;border-radius:50%;object-fit:cover">브니엘여자고등학교</div><h1 id="page-title">실시간 차량 위치</h1></div><div class="top-actions"><div class="clock" id="clock"></div><button class="refresh" id="current-location">⌖ 현재 위치</button><span id="refresh" hidden></span></div></header>
+    <main><header class="top"><div><button class="eyebrow school-home" id="user-home" type="button" aria-label="브니엘여자고등학교 첫 화면으로" style="display:flex;align-items:center;gap:8px;color:#111;font-weight:800"><img src="pniel-logo.jpeg" alt="" style="width:38px;height:38px;border-radius:50%;object-fit:cover">브니엘여자고등학교</button><h1 id="page-title">실시간 차량 위치</h1></div><div class="top-actions"><div class="clock" id="clock"></div><button class="refresh" id="current-location">⌖ 현재 위치</button><span id="refresh" hidden></span></div></header>
       <section class="content"><div class="panel" id="map"><div class="panel-head"><div><div class="panel-title">운행 지도</div><div class="sub" id="route-display">부산광역시 금정구 · 카카오맵</div></div></div><div class="map live-map" aria-label="부산광역시 금정구 차량 위치 지도"><div id="kakao-map" class="kakao-map"></div></div></div>
       <div class="panel" id="fleet"><div class="panel-head"><div><div class="panel-title">내 탑승 정보</div><div class="sub" id="arrival-estimate" aria-live="polite"></div></div><button class="preference-open" id="preference-open" type="button">즐겨찾기 설정</button></div><div class="user-preferences" id="user-preferences" hidden><label>자주 이용하는 노선<select id="preferred-route"><option value="">노선을 선택하세요</option></select></label><label>내 탑승 장소<select id="preferred-stop" disabled><option value="">장소를 선택하세요</option></select></label></div><div class="panel-head"><div><div class="panel-title">노선</div></div></div><div class="fleet" id="user-routes"><p class="empty-list">등록된 노선이 없습니다.</p></div></div></section>
     </main>
@@ -496,6 +498,11 @@
       driverConsole.hidden = false;
     };
     window.openDriverConsole = openDriverConsole;
+    document.getElementById('user-home').onclick=()=>{
+      returnToRoleScreen();
+      scrollTo(0,0);
+      document.getElementById('role-user').focus({preventScroll:true});
+    };
     document.getElementById('role-user').onclick=()=>{window.loginRole='viewer';openDashboard();};
     document.getElementById('role-driver').onclick = () => {window.loginRole='driver';
       driverModal.hidden = false;
