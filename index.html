@@ -175,11 +175,11 @@
     .saved-favorite-menu[open]>summary::after{transform:rotate(225deg)}
     .saved-favorite-current{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .saved-favorite-list{list-style:none;max-height:220px;overflow-y:auto;margin:0;padding:4px 6px 6px;border-top:1px solid var(--line)}
-    .saved-favorite-item{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:0;border-radius:8px}
+    .saved-favorite-item{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:0;border-radius:8px}
     .saved-favorite-item:has(.saved-favorite-choose[aria-pressed="true"]),.saved-favorite-item:has(.saved-favorite-choose:hover){background:var(--green-soft)}
     .saved-favorite-remove{width:44px;min-height:44px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:var(--muted);font-size:24px;line-height:1}
     .saved-favorite-remove:hover{background:transparent;color:#a73636}
-    .saved-favorite-choose{min-width:0;min-height:44px;padding:9px 8px 9px 0;border:0;border-radius:0;background:transparent;color:var(--text);text-align:left;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+    .saved-favorite-choose{min-width:0;min-height:44px;padding:9px 8px;border:0;border-radius:0;background:transparent;color:var(--text);text-align:left;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
     .saved-favorite-choose:hover,.saved-favorite-choose[aria-pressed="true"]{background:transparent;color:var(--green-dark)}
     .school-home{padding:0;border:0;background:transparent;text-align:left;min-height:44px;cursor:pointer}
     .saved-favorite-menu>summary:focus-visible{outline:3px solid #a7832c;outline-offset:2px;border-radius:12px}
@@ -828,7 +828,7 @@
         const remove=document.createElement('button');remove.type='button';remove.className='saved-favorite-remove';remove.textContent='×';remove.setAttribute('aria-label',label+' 즐겨찾기 삭제');
         remove.onclick=event=>{event.preventDefault();event.stopPropagation();removeSavedFavorite(key);};
         const choose=document.createElement('button');choose.type='button';choose.className='saved-favorite-choose';choose.textContent=label;choose.setAttribute('aria-pressed',String(Boolean(savedPair&&favoriteKey(savedPair)===key)));choose.onclick=()=>selectSavedFavorite(key);
-        row.append(remove,choose);savedFavoriteList.append(row);
+        row.append(choose,remove);savedFavoriteList.append(row);
       });
     };
     const updateArrivalEstimate = () => {
