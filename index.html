@@ -140,7 +140,8 @@
     .top h1{font-size:28px;line-height:1.25;letter-spacing:-.05em;margin-top:10px;color:var(--green-dark)}
     .top .eyebrow{font-size:14px;letter-spacing:-.03em}
     .eyebrow img{flex:none;box-shadow:0 0 0 1px var(--line)}
-    .clock{font-variant-numeric:tabular-nums;color:var(--muted)}
+    .clock{display:block;font-variant-numeric:tabular-nums;color:var(--muted)}
+    .clock.is-placeholder{visibility:hidden}
     .refresh,.driver-submit,.user-submit,.gps-help-retry,.notification-toggle,.driver-route-form>button{background:var(--blue);color:#fff;border-radius:12px}
     .gps-help-retry:hover,.refresh:hover,.driver-submit:hover{background:var(--green-dark)}
     #current-location{min-height:46px;font-size:13px;border:1px solid var(--line);background:var(--paper);color:var(--green-dark);border-radius:12px}
@@ -165,9 +166,21 @@
     .stop-focus[aria-pressed="true"],.stop-focus:hover,.stop-focus:focus-visible{background:#ddebd6;border-color:#bad0b4}
     .user-preferences{background:#f1f6ed;border-radius:14px}
     .preference-toggle.is-active{background:#dcebd9;color:var(--green-dark);border-color:#a9c6a2}
-    .saved-favorite-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px}
-    .saved-favorite-controls label{min-width:0}
-    .saved-favorite-delete{min-width:56px;min-height:48px;padding:10px 12px;border:1px solid #edc9c2;border-radius:12px;background:#fff0ed;color:#a73636;font-size:14px;font-weight:700}
+    .saved-favorite-controls{display:grid;min-width:0;gap:5px}
+    .saved-favorite-label{font-size:12px;font-weight:800;color:var(--text)}
+    .saved-favorite-menu{min-width:0;border:1px solid #cddbc8;border-radius:12px;background:#fff}
+    .saved-favorite-menu>summary{display:flex;align-items:center;gap:10px;min-height:48px;padding:12px;cursor:pointer;list-style:none;color:var(--text);font-size:16px}
+    .saved-favorite-menu>summary::-webkit-details-marker{display:none}
+    .saved-favorite-menu>summary::after{content:'';width:7px;height:7px;flex:none;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(45deg);margin-left:auto}
+    .saved-favorite-menu[open]>summary::after{transform:rotate(225deg)}
+    .saved-favorite-current{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .saved-favorite-list{list-style:none;max-height:220px;overflow-y:auto;margin:0;padding:4px 6px 6px;border-top:1px solid var(--line)}
+    .saved-favorite-item{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:2px}
+    .saved-favorite-remove{width:44px;min-height:44px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--muted);font-size:24px;line-height:1}
+    .saved-favorite-remove:hover{background:#fff0ed;color:#a73636}
+    .saved-favorite-choose{min-width:0;min-height:44px;padding:9px 8px;border:0;border-radius:8px;background:transparent;color:var(--text);text-align:left;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+    .saved-favorite-choose:hover,.saved-favorite-choose[aria-pressed="true"]{background:var(--green-soft);color:var(--green-dark)}
+    .saved-favorite-menu>summary:focus-visible{outline:3px solid #a7832c;outline-offset:2px;border-radius:12px}
     .notice-card{border-left:4px solid var(--blue);padding:22px}
     .notice-card strong{font-size:16px;line-height:1.6}
     .notice-card p,.alert-card p{color:var(--muted);font-size:14px;overflow-wrap:anywhere}
@@ -241,7 +254,8 @@
       #dashboard .top{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:0;padding:20px max(18px,env(safe-area-inset-right)) 18px max(18px,env(safe-area-inset-left));background:var(--bg)}
       .top h1{font-size:27px;line-height:1.25;margin:12px 0 0}
       .top .eyebrow{font-size:14px}
-      .top-actions{width:100%;justify-content:flex-end}
+      .top-actions{width:100%;justify-content:space-between;flex-wrap:wrap}
+      .clock{font-size:11px}
       #current-location{min-height:44px;padding:8px 14px}
       .content{display:grid;gap:16px}
       .content>.panel:first-child{border:1px solid var(--line);border-left:0;border-right:0;background:var(--paper);border-radius:0;overflow:hidden}
@@ -360,10 +374,14 @@
     const preferenceActions = document.createElement('div'); preferenceActions.className = 'preference-actions';
     const favoriteToggle = document.createElement('button'); favoriteToggle.type = 'button'; favoriteToggle.className = 'preference-toggle'; favoriteToggle.id = 'favorite-toggle';
     preferenceActions.append(favoriteToggle); preferenceModalBox.append(preferenceActions);
-    const savedFavoriteLabel = document.createElement('label'); savedFavoriteLabel.textContent = '저장한 즐겨찾기';
-    const savedFavoriteSelect = document.createElement('select'); savedFavoriteSelect.id = 'saved-favorites'; savedFavoriteLabel.append(savedFavoriteSelect);
-    const savedFavoriteDelete=document.createElement('button');savedFavoriteDelete.type='button';savedFavoriteDelete.id='saved-favorite-delete';savedFavoriteDelete.className='saved-favorite-delete';savedFavoriteDelete.textContent='삭제';savedFavoriteDelete.setAttribute('aria-label','선택한 즐겨찾기 삭제');savedFavoriteDelete.disabled=true;
-    const savedFavoriteControls=document.createElement('div');savedFavoriteControls.className='saved-favorite-controls';savedFavoriteControls.append(savedFavoriteLabel,savedFavoriteDelete);preferenceModalBox.prepend(savedFavoriteControls);
+    const savedFavoriteLabel=document.createElement('span');savedFavoriteLabel.id='saved-favorites-label';savedFavoriteLabel.className='saved-favorite-label';savedFavoriteLabel.textContent='저장한 즐겨찾기';
+    const savedFavoriteMenu=document.createElement('details');savedFavoriteMenu.id='saved-favorites';savedFavoriteMenu.className='saved-favorite-menu';
+    const savedFavoriteSummary=document.createElement('summary');
+    const savedFavoriteCurrent=document.createElement('span');savedFavoriteCurrent.id='saved-favorites-current';savedFavoriteCurrent.className='saved-favorite-current';savedFavoriteCurrent.textContent='즐겨찾기를 선택하세요';
+    savedFavoriteSummary.setAttribute('aria-labelledby','saved-favorites-label saved-favorites-current');savedFavoriteSummary.append(savedFavoriteCurrent);
+    const savedFavoriteList=document.createElement('ul');savedFavoriteList.className='saved-favorite-list';
+    savedFavoriteMenu.append(savedFavoriteSummary,savedFavoriteList);
+    const savedFavoriteControls=document.createElement('div');savedFavoriteControls.className='saved-favorite-controls';savedFavoriteControls.append(savedFavoriteLabel,savedFavoriteMenu);preferenceModalBox.prepend(savedFavoriteControls);
     document.getElementById('preference-open').onclick = () => { preferenceModal.hidden = false; };
     document.getElementById('preference-close').onclick = () => { preferenceModal.hidden = true; };
     preferenceModal.onclick = event => { if (event.target === preferenceModal) preferenceModal.hidden = true; };
@@ -456,6 +474,7 @@
       dashboardContent.hidden = false;
       dashboardAlertPanel.hidden = true;
       document.getElementById('page-title').textContent = '실시간 차량 위치';
+      document.getElementById('clock').classList.remove('is-placeholder');
       document.getElementById('current-location').hidden = false;
       document.getElementById('current-location').classList.remove('is-placeholder');
       scrollTo(0,0);
@@ -486,6 +505,7 @@
       event.preventDefault(); dashboard.hidden = false; routeScreen.hidden = true; alertScreen.hidden = true;
       dashboardContent.hidden = true; dashboardAlertPanel.hidden = false;
       document.getElementById('page-title').textContent = '알림 센터';
+      document.getElementById('clock').classList.add('is-placeholder');
       document.getElementById('current-location').hidden = false;
       document.getElementById('current-location').classList.add('is-placeholder');
       scrollTo(0,0);
@@ -791,13 +811,18 @@
       favoriteToggle.textContent = registered ? '즐겨찾기 해제' : '즐겨찾기 등록';
       favoriteToggle.classList.toggle('is-active',registered); favoriteToggle.disabled=!validFavorite(pair)&&!registered;
       favoriteToggle.setAttribute('aria-pressed',String(registered));
-      savedFavoriteSelect.replaceChildren();
-      const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='즐겨찾기를 선택하세요';savedFavoriteSelect.append(placeholder);
-      preference.favorites.forEach(item=>{const option=document.createElement('option'),route=savedRoutes.find(route=>route.id===item.routeId);option.value=favoriteKey(item);option.textContent=(route?.name || '현재 없는 노선')+' · '+item.stopName+(validFavorite(item)?'':' (이용 불가)');savedFavoriteSelect.append(option);});
       savedFavoriteControls.hidden=!preference.favorites.length;
       const savedPair=preference.favorites.find(item=>favoriteKey(item)===favoriteKey(pair))||preference.favorites.find(item=>favoriteKey(item)===favoriteKey(preference));
-      if(savedPair)savedFavoriteSelect.value=favoriteKey(savedPair);
-      savedFavoriteDelete.disabled=!savedFavoriteSelect.value;
+      const labelFor=item=>(savedRoutes.find(route=>route.id===item.routeId)?.name||'현재 없는 노선')+' · '+item.stopName+(validFavorite(item)?'':' (이용 불가)');
+      savedFavoriteCurrent.textContent=savedPair?labelFor(savedPair):'즐겨찾기를 선택하세요';
+      savedFavoriteList.replaceChildren();
+      preference.favorites.forEach(item=>{
+        const key=favoriteKey(item),label=labelFor(item),row=document.createElement('li');row.className='saved-favorite-item';
+        const remove=document.createElement('button');remove.type='button';remove.className='saved-favorite-remove';remove.textContent='×';remove.setAttribute('aria-label',label+' 즐겨찾기 삭제');
+        remove.onclick=event=>{event.preventDefault();event.stopPropagation();removeSavedFavorite(key);};
+        const choose=document.createElement('button');choose.type='button';choose.className='saved-favorite-choose';choose.textContent=label;choose.setAttribute('aria-pressed',String(Boolean(savedPair&&favoriteKey(savedPair)===key)));choose.onclick=()=>selectSavedFavorite(key);
+        row.append(remove,choose);savedFavoriteList.append(row);
+      });
     };
     const updateArrivalEstimate = () => {
       const route = savedRoutes.find(item => item.id === preference.routeId);
@@ -851,8 +876,8 @@
       if(!savePreference({routeId:active.routeId,stopName:active.stopName,favorites}))return;
       updatePreferenceButtons();updateArrivalEstimate();window.showSelectedRoute(preference.routeId||pair.routeId);
     });
-    savedFavoriteDelete.addEventListener('click',()=>{
-      const pair=preference.favorites.find(item=>favoriteKey(item)===savedFavoriteSelect.value);if(!pair)return;
+    const removeSavedFavorite=key=>{
+      const pair=preference.favorites.find(item=>favoriteKey(item)===key);if(!pair)return;
       const route=savedRoutes.find(item=>item.id===pair.routeId);
       if(!confirm((route?.name||'현재 없는 노선')+' · '+pair.stopName+' 즐겨찾기를 삭제할까요?\n이 기기의 즐겨찾기만 삭제되며 노선과 장소는 유지됩니다.'))return;
       const favorites=preference.favorites.filter(item=>favoriteKey(item)!==favoriteKey(pair));
@@ -861,13 +886,14 @@
       preferencesRendered=false;renderUserPreferences();updateArrivalEstimate();
       window.showSelectedRoute(preference.routeId||selectedRouteId);
       showToast('즐겨찾기에서 삭제했습니다.');
-      (favorites.length?savedFavoriteSelect:preferredRoute).focus();
-    });
-    savedFavoriteSelect.addEventListener('change', () => {
-      const pair=preference.favorites.find(item=>favoriteKey(item)===savedFavoriteSelect.value);savedFavoriteDelete.disabled=!pair;if(!pair)return;
+      if(favorites.length){savedFavoriteMenu.open=true;savedFavoriteList.querySelector('button')?.focus();}else{savedFavoriteMenu.open=false;preferredRoute.focus();}
+    };
+    const selectSavedFavorite=key=>{
+      const pair=preference.favorites.find(item=>favoriteKey(item)===key);if(!pair)return;
       if(!savePreference({...preference,routeId:pair.routeId,stopName:pair.stopName}))return;
       preferencesRendered=false;renderUserPreferences();window.showSelectedRoute(pair.routeId);
-    });
+      savedFavoriteMenu.open=false;savedFavoriteSummary.focus();
+    };
     updatePreferenceButtons();
 
     const ownItem = item => Boolean(auth.currentUser && item.createdBy && item.createdBy === auth.currentUser.uid);
