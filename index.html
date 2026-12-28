@@ -6,6 +6,7 @@
   <title>브니엘여자고등학교 · 통학버스</title>
   <meta name="theme-color" content="#176448" />
   <meta name="description" content="브니엘여자고등학교 통학버스의 실시간 위치, 노선과 학교 소식을 확인하세요." />
+  <link rel="preload" as="image" href="pniel-campus-hd.jpeg" />
   <script src="//dapi.kakao.com/v2/maps/sdk.js?appkey=1d02952cd9a7f4b4207192ace45c4ad7&autoload=false"></script>
   <style>
     :root { --navy:#103e30; --blue:#176448; --mint:#32976b; --amber:#b48b37; --bg:#f5f7f2; --line:#dce6db; --text:#203c30; --muted:#637669; --green-soft:#eaf3e8; --green-dark:#124b37; --paper:#fffefa; }
@@ -103,32 +104,32 @@
     button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #a7832c;outline-offset:3px}
     button{min-height:44px}
     .role-screen{
-      min-height:100vh;min-height:100svh;height:auto;grid-template-columns:repeat(2,minmax(0,1fr));
-      grid-template-rows:auto auto;align-content:center;gap:22px;
-      padding:clamp(28px,5vw,72px) max(24px,calc((100vw - 1040px)/2));
-      background:radial-gradient(ellipse at 90% 0%,#e2eddf 0,transparent 55%),var(--bg);
+      --role-viewport:100vh;--role-dock-height:96px;--role-overlap:44px;
+      --role-bottom-gap:max(32px,env(safe-area-inset-bottom));
+      min-height:var(--role-viewport);height:auto;display:flex;flex-direction:column;
+      gap:0;padding:0 0 var(--role-bottom-gap);background:var(--paper);
     }
-    .role-school-header{grid-column:1/-1;padding:0 0 14px;min-width:0}
-    .school-wordmark{display:flex;align-items:center;gap:12px;color:var(--green-dark)}
-    .school-wordmark img{width:54px;height:54px;flex:none;object-fit:contain;border-radius:50%;background:#fff;border:1px solid var(--line);padding:3px}
-    .school-wordmark strong{display:block;font-size:18px;letter-spacing:-.04em}
-    .school-wordmark span{display:block;font-size:12px;letter-spacing:.08em;color:var(--muted)}
-    .role-school-header h1{font-size:clamp(30px,5vw,48px);line-height:1.25;letter-spacing:-.06em;font-weight:800;color:var(--green-dark);margin:32px 0 10px;word-break:keep-all}
-    .role-school-header>p{margin:0;color:var(--muted);font-size:15px;word-break:keep-all}
-    .role-option{min-height:290px;padding:32px;min-width:0;border-radius:24px;box-shadow:0 8px 30px #183f2408;transition:box-shadow .18s}
-    .role-option:hover{transform:none;box-shadow:0 10px 32px #183f2415}
-    .role-user{background:linear-gradient(135deg,#1c704f,#114b37);color:#fff;border:1px solid #176448}
-    .role-driver{background:var(--paper);color:var(--text);border:1px solid var(--line)}
-    .role-icon{font-size:26px;margin:0 0 14px;width:48px;height:48px;display:grid;place-items:center;background:#ffffff18;border:1px solid #ffffff24;border-radius:14px}
-    .role-driver .role-icon{background:var(--green-soft);border-color:var(--line)}
-    .role-kicker{font-size:11px;letter-spacing:.12em;margin:0 0 6px;color:#c5e4d1;opacity:1}
-    .role-driver .role-kicker{color:var(--muted)}
-    .role-option h2{font-size:30px;letter-spacing:-.05em;line-height:1.25;margin:0 0 10px}
-    .role-option p{margin:0 0 24px;max-width:none;font-size:15px;line-height:1.65;color:#e1f0e6;word-break:keep-all}
-    .role-driver p{color:var(--muted)}
-    .role-action{width:100%;min-height:52px;margin-top:auto;display:flex;align-items:center;justify-content:space-between;border-radius:13px;background:var(--paper);color:var(--green-dark);padding:13px 18px;font-size:15px;font-weight:800}
-    .role-action::after{content:'→';font-size:21px;font-weight:400}
-    .role-driver .role-action{background:var(--green-soft);color:var(--green-dark)}
+    @supports(height:100svh){.role-screen{--role-viewport:100svh}}
+    .role-screen::before{content:none}
+    .role-school-header{
+      padding:max(32px,env(safe-area-inset-top)) max(40px,env(safe-area-inset-right)) 32px max(40px,env(safe-area-inset-left));min-width:0;flex:none;
+      height:calc(var(--role-viewport) - var(--role-dock-height) + var(--role-overlap) - var(--role-bottom-gap));min-height:300px;
+      background-color:#c9d6c2;
+      background-image:linear-gradient(180deg,#00000038,transparent 45%),url('./pniel-campus-hd.jpeg');
+      background-position:center,50% 72%;background-size:cover;background-repeat:no-repeat;
+      border:0;border-radius:0 0 32px 32px;
+    }
+    .school-wordmark{display:flex;align-items:center;gap:10px;min-width:0;color:#fff}
+    .school-wordmark img{width:40px;height:40px;flex:none;object-fit:contain;border-radius:50%;background:transparent;padding:0;filter:invert(1);mix-blend-mode:screen}
+    .role-school-header h1{font-size:18px;line-height:1.4;letter-spacing:-.04em;font-weight:700;color:#fff;margin:0;text-shadow:0 1px 8px #0009;word-break:keep-all;overflow-wrap:anywhere}
+    .role-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));position:relative;z-index:1;flex:none;gap:0;width:min(calc(100% - 32px),680px);min-height:var(--role-dock-height);margin:calc(0px - var(--role-overlap)) auto 0;padding:0;background:#fff;border-radius:999px;overflow:hidden;box-shadow:0 12px 28px #263c2526}
+    .role-choices::after{content:'';position:absolute;left:50%;top:22%;height:56%;width:1px;background:#c3d3b5;pointer-events:none}
+    .role-action{width:100%;min-width:0;min-height:var(--role-dock-height);margin:0;display:flex;align-items:center;justify-content:center;border:0;border-radius:0;background:transparent;color:var(--green-dark);padding:20px 16px;font-size:26px;line-height:1.3;font-weight:700;box-shadow:none}
+    .role-action::after{content:'';width:9px;height:9px;flex:none;margin-left:16px;border-top:2px solid #83a47d;border-right:2px solid #83a47d;transform:rotate(45deg)}
+    .role-action:hover,.role-action.role-driver:hover{background:var(--green-soft)}
+    .role-action.role-driver{background:transparent;color:var(--green-dark);border:0}
+    .role-screen .role-action:focus-visible{outline-color:var(--blue);outline-offset:-5px;border-radius:999px}
+    @media(max-width:319px){.role-screen .role-action{font-size:20px;padding:12px 6px}.role-screen .role-action::after{display:none}}
     .app{grid-template-columns:216px minmax(0,1fr);background:var(--bg)}
     .sidebar{background:var(--navy);padding:28px 16px;gap:16px}
     .nav a{color:#c7ddd0;border-radius:12px;font-weight:700;min-height:46px}
@@ -215,16 +216,11 @@
       .map{height:54vh;height:54svh;min-height:340px;max-height:560px}
     }
     @media(max-width:700px){
-      .role-screen{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;align-content:start;gap:14px;padding:max(24px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
-      .role-school-header{padding:0 0 8px}
-      .school-wordmark img{width:46px;height:46px}
-      .school-wordmark strong{font-size:16px}
-      .role-school-header h1{font-size:32px;margin-top:26px}
-      .role-school-header>p{font-size:14px}
-      .role-option{min-height:0;padding:24px;border-radius:20px}
-      .role-option h2{font-size:26px}
-      .role-option p{font-size:14px;margin-bottom:18px}
-      .role-icon{width:40px;height:40px;font-size:22px;margin-bottom:12px}
+      .role-school-header{padding:max(22px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 20px max(20px,env(safe-area-inset-left))}
+      .school-wordmark img{width:36px;height:36px}
+      .role-school-header h1{font-size:16px;margin:0}
+      .role-action{padding:18px 12px;font-size:24px}
+      .role-action::after{margin-left:12px}
       .driver-console{padding:24px 16px max(24px,env(safe-area-inset-bottom))}
       .driver-console-head{gap:12px}
       .driver-console-head h1{font-size:26px}
@@ -259,7 +255,8 @@
       .toast-stack{bottom:max(16px,env(safe-area-inset-bottom))}
     }
     @media(max-height:500px) and (orientation:landscape){
-      .role-screen{align-content:start}
+      .role-screen{--role-dock-height:80px;--role-overlap:36px;--role-bottom-gap:max(24px,env(safe-area-inset-bottom))}
+      .role-school-header{min-height:180px}
       .map{height:70svh;min-height:240px}
       .driver-modal,.gps-help-modal,.trip-end-modal{align-items:start}
     }
@@ -269,11 +266,12 @@
 <body>
   <section class="role-screen" id="role-screen" aria-label="이용 방식 선택">
     <header class="role-school-header">
-      <div class="school-wordmark"><img src="pniel-logo.jpeg" alt="브니엘여자고등학교 로고" width="54" height="54"><div><strong>브니엘여자고등학교</strong><span>우리 학교 통학버스</span></div></div>
-      <h1>우리 학교 버스,<br>한눈에.</h1><p>등하교에 필요한 버스 위치와 소식을 확인하세요.</p>
+      <div class="school-wordmark"><img src="pniel-logo.jpeg" alt="" width="40" height="40"><h1>브니엘여자고등학교</h1></div>
     </header>
-    <section class="role-option role-user"><span class="role-icon" aria-hidden="true">🗺️</span><span class="role-kicker">BUS LOCATION</span><h2>이용자</h2><p>지금 버스가 어디에 있는지,<br>내가 탈 노선과 정류장을 확인해요.</p><button class="role-action" id="role-user" type="button">지도 이용하기</button></section>
-    <section class="role-option role-driver"><span class="role-icon" aria-hidden="true">🚌</span><span class="role-kicker">DRIVER ACCESS</span><h2>기사</h2><p>기사 계정으로 로그인하고<br>노선 관리와 위치 공유를 시작하세요.</p><button class="role-action" id="role-driver" type="button">기사 로그인</button></section>
+    <div class="role-choices" role="group" aria-label="이용 방식 선택">
+      <button class="role-action" id="role-user" type="button" aria-label="이용자 지도 열기">이용자</button>
+      <button class="role-action role-driver" id="role-driver" type="button" aria-label="기사 로그인">기사</button>
+    </div>
   </section>
   <div class="app" id="dashboard" hidden>
     <aside class="sidebar"><nav class="nav"><a class="active" href="#map"><span>◉</span>실시간 위치</a><a href="#alerts"><span>◌</span>알림 센터</a></nav><div class="sidebar-bottom" aria-live="polite">운행 정보를 확인하는 중입니다.</div></aside>
